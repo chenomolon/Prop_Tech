@@ -1,73 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Developer Dashboard | PropTech</title>
-  <link rel="stylesheet" href="assets/css/global.css" />
-  <link rel="stylesheet" href="assets/css/dashboard.css" />
-  <style>
-    dialog { border: 0; border-radius: 12px; padding: 24px; width: min(440px, 92vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
-    dialog::backdrop { background: rgba(0,0,0,.4); }
-    dialog h2 { margin: 0 0 8px; }
-    dialog label { display: block; margin: 12px 0 4px; font-size: .9rem; font-weight: 600; }
-    dialog input, dialog select { width: 100%; padding: 10px; border: 1px solid #d5dae0; border-radius: 8px;
-      font-size: 1rem; box-sizing: border-box; }
-    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
-    #form-error { display: none; margin-top: 12px; padding: 10px; border-radius: 8px; background: #fdecea; color: #a12622; font-size: .9rem; }
-    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .section-head h2 { margin: 0; }
-    .table-scroll { overflow-x: auto; }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developer Dashboard | HomeStretch</title>
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
 </head>
-<body class="dash-body" data-page="developer">
-  <header class="dash-header">
-    <h1>Developer Dashboard</h1>
-    <div>
-      <span class="who" id="who"></span>
-      <button class="btn" id="logout" type="button">Log out</button>
+<body class="dash-shell" data-page="developer">
+  <aside class="dash-side" aria-label="Sidebar">
+    <a class="brand dash-brand" href="index.html" aria-label="HomeStretch home">
+      <span class="brand-mark">H</span>
+      <span class="brand-name">HomeStretch</span>
+      <span class="dash-tag">DEV</span>
+    </a>
+    <nav class="dash-nav" aria-label="Dashboard">
+      <a class="dash-nav-item is-active" href="#top" aria-current="page">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-3"/></svg>Dashboard</a>
+      <a class="dash-nav-item" href="#listings-section">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg>Manage Listings</a>
+      <a class="dash-nav-item" href="#requests-section">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>Client Customizations
+        <span class="dash-count is-hidden" id="req-count"></span></a>
+      <span class="dash-nav-item is-disabled" aria-disabled="true">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6M18 15c2 .5 3 2.5 3 5"/></svg>Leads <small>Soon</small></span>
+      <span class="dash-nav-item is-disabled" aria-disabled="true">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Revenue <small>Soon</small></span>
+    </nav>
+    <div class="dash-user">
+      <span class="dash-avatar" id="avatar" aria-hidden="true"></span>
+      <div class="dash-user-text"><strong id="who-name"></strong><span id="who-email"></span></div>
+      <button class="dash-icon-btn" id="logout" type="button" aria-label="Log out" title="Log out">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>
+      </button>
     </div>
-  </header>
+  </aside>
 
-  <main class="dash-main">
-    <section class="card">
-      <div class="section-head">
-        <h2>My listings</h2>
-        <button class="btn" id="add-listing" type="button">+ Add listing</button>
+  <div class="dash-content">
+    <header class="dash-topbar" id="top">
+      <h1>Developer Dashboard</h1>
+      <div class="dash-topbar-right">
+        <span class="dash-date" id="today"></span>
+        <button class="btn btn-dark btn-sm" id="add-listing" type="button">+ Add New Property</button>
       </div>
-      <div class="table-scroll" id="listings"></div>
-    </section>
-  </main>
+    </header>
 
-  <dialog id="listing-dialog">
+    <main id="main" class="dash-page">
+      <div id="notice" class="dash-state is-error is-hidden" role="alert"></div>
+
+      <section id="stats" class="dash-stats" aria-label="Summary"></section>
+
+      <section class="dash-panel" aria-labelledby="chart-title">
+        <div class="dash-section-head"><h2 class="dash-section-title" id="chart-title" style="font-size:1.05rem">Completion by project</h2></div>
+        <div id="chart"></div>
+      </section>
+
+      <section id="listings-section" aria-labelledby="listings-title">
+        <div class="dash-section-head">
+          <h2 class="dash-section-title" id="listings-title">Active Listings</h2>
+          <input class="dash-search" id="search" type="search" placeholder="Search properties..." aria-label="Search properties">
+        </div>
+        <div id="listings"></div>
+      </section>
+
+      <section id="requests-section" aria-labelledby="requests-title">
+        <div class="dash-section-head"><h2 class="dash-section-title" id="requests-title">Client Finish Selections</h2></div>
+        <div id="requests"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="listing-dialog" class="dash-dialog">
     <form id="listing-form" novalidate>
       <h2 id="form-title">Add listing</h2>
 
-      <label for="f-title">Title</label>
-      <input id="f-title" type="text" maxlength="120" placeholder="e.g. 3BR Maisonette" required />
+      <div class="dash-field">
+        <label for="f-title">Title</label>
+        <input id="f-title" type="text" maxlength="120" placeholder="e.g. 3BR Maisonette" required>
+      </div>
+      <div class="dash-field-row">
+        <div class="dash-field">
+          <label for="f-location">Location</label>
+          <input id="f-location" type="text" maxlength="120" placeholder="e.g. Athi River" required>
+        </div>
+        <div class="dash-field">
+          <label for="f-type">Property type</label>
+          <select id="f-type"></select>
+        </div>
+      </div>
+      <div class="dash-field-row">
+        <div class="dash-field">
+          <label for="f-price">Price (KES)</label>
+          <input id="f-price" type="number" min="1" step="1000" required>
+        </div>
+        <div class="dash-field">
+          <label for="f-completion">Completion (%)</label>
+          <input id="f-completion" type="number" min="0" max="100" step="1" required>
+        </div>
+      </div>
+      <div class="dash-field">
+        <label for="f-image">Cover image link</label>
+        <input id="f-image" type="url" placeholder="https://...">
+      </div>
+      <div class="dash-field">
+        <label for="f-desc">Description</label>
+        <textarea id="f-desc" rows="3" maxlength="2000"></textarea>
+      </div>
 
-      <label for="f-location">Location</label>
-      <input id="f-location" type="text" maxlength="120" placeholder="e.g. Athi River" />
+      <div class="dash-field" id="options-wrap">
+        <label>Customization options</label>
+        <span class="dash-muted">Finishes buyers can choose from. These can't be changed after you post.</span>
+        <div id="options-list"></div>
+        <button type="button" class="btn btn-outline btn-sm" id="add-option" style="justify-self:start;margin-top:6px">+ Add option</button>
+      </div>
 
-      <label for="f-price">Price (KES)</label>
-      <input id="f-price" type="number" min="1" step="1000" required />
-
-      <label for="f-status">Status</label>
-      <select id="f-status">
-        <option value="available">Available</option>
-        <option value="reserved">Reserved</option>
-        <option value="sold">Sold</option>
-      </select>
-
-      <div id="form-error" role="alert"></div>
-
-      <div class="form-actions">
-        <button type="button" class="btn secondary" id="f-cancel">Cancel</button>
-        <button type="submit" class="btn" id="f-save">Save</button>
+      <div id="form-error" class="dash-form-error" role="alert"></div>
+      <div class="dash-form-actions">
+        <button type="button" class="btn btn-outline" id="f-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dark" id="f-save">Save</button>
       </div>
     </form>
   </dialog>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabaseClient.js"></script>
   <script type="module" src="assets/js/dashboard.js"></script>
 </body>
 </html>

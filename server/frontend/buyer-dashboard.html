@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Dashboard | HomeStretch</title>
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body class="dash-shell" data-page="buyer">
+  <aside class="dash-side" aria-label="Sidebar">
+    <a class="brand dash-brand" href="index.html" aria-label="HomeStretch home">
+      <span class="brand-mark">H</span>
+      <span class="brand-name">HomeStretch</span>
+    </a>
+    <nav class="dash-nav" aria-label="Dashboard">
+      <a class="dash-nav-item is-active" href="#top" aria-current="page">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Overview</a>
+      <a class="dash-nav-item" href="#purchases">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>My Properties</a>
+      <a class="dash-nav-item" href="#documents">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>Documents</a>
+      <span class="dash-nav-item is-disabled" aria-disabled="true">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Messages <small>Soon</small></span>
+      <span class="dash-nav-item is-disabled" aria-disabled="true">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Settings <small>Soon</small></span>
+      <a class="dash-nav-item" href="catalog.html">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Browse homes</a>
+    </nav>
+    <div class="dash-user">
+      <span class="dash-avatar" id="avatar" aria-hidden="true"></span>
+      <div class="dash-user-text"><strong id="who-name"></strong><span id="who-email"></span></div>
+      <button class="dash-icon-btn" id="logout" type="button" aria-label="Log out" title="Log out">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <div class="dash-content">
+    <header class="dash-topbar" id="top">
+      <h1>Dashboard Overview</h1>
+      <div class="dash-topbar-right"><span class="dash-date" id="today"></span></div>
+    </header>
+
+    <main id="main" class="dash-page">
+      <section id="purchases" aria-label="My purchases"></section>
+
+      <section aria-labelledby="docs-title">
+        <div class="dash-section-head"><h2 class="dash-section-title" id="docs-title">Documents &amp; Receipts</h2></div>
+        <div id="documents"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabaseClient.js"></script>
+  <script type="module" src="assets/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In | HomeStretch</title>
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body class="auth-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" aria-label="HomeStretch home">
+        <span class="brand-mark">H</span>
+        <span class="brand-name">HomeStretch</span>
+      </a>
+      <nav class="nav-actions" aria-label="Main">
+        <a class="nav-link" href="catalog.html">Browse Homes</a>
+        <a class="btn btn-dark" href="login.html?role=developer">Post Property</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="auth-main">
+    <div class="auth-card">
+      <h1 id="heading">Welcome back</h1>
+      <p class="auth-sub" id="subheading">Sign in to track your purchase or manage your listings.</p>
+
+      <div class="dash-seg" role="tablist" aria-label="Sign in or create account">
+        <button type="button" id="tab-login" class="is-active" role="tab" aria-selected="true">Sign in</button>
+        <button type="button" id="tab-signup" role="tab" aria-selected="false">Create account</button>
+      </div>
+
+      <form id="auth-form" novalidate>
+        <div class="dash-field is-hidden" id="name-group">
+          <label for="fullName">Full name</label>
+          <input id="fullName" type="text" autocomplete="name">
+        </div>
+        <div class="dash-field">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="dash-field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" minlength="6" required>
+        </div>
+
+        <fieldset class="dash-field is-hidden" id="role-group" style="border:0;padding:0;min-width:0">
+          <legend class="dash-label" style="padding:0;margin-bottom:6px">I am a</legend>
+          <div class="dash-roles">
+            <label class="dash-role"><input type="radio" name="role" value="buyer" checked><span>Buyer<small>Find and book a home</small></span></label>
+            <label class="dash-role"><input type="radio" name="role" value="developer"><span>Developer<small>Post and manage homes</small></span></label>
+          </div>
+        </fieldset>
+
+        <button type="submit" id="submit" class="btn btn-dark auth-submit">Sign in</button>
+        <div id="message" class="dash-message" role="alert"></div>
+      </form>
+
+      <p class="auth-note" id="note">Buyers go to the catalog. Developers go to their listings dashboard.</p>
+    </div>
+  </main>
+
+  <footer class="auth-footer">&copy; <span id="year"></span> HomeStretch Real Estate. All rights reserved.</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabaseClient.js"></script>
+  <script type="module">
+    import { signIn, signUp, getUser, getRole, landingFor } from './assets/js/auth.js';
+
+    const $ = (id) => document.getElementById(id);
+    const selectedRole = () => document.querySelector('input[name="role"]:checked').value;
+    let mode = 'login';
+
+    $('year').textContent = new Date().getFullYear();
+
+    function setMode(next) {
+      mode = next;
+      const login = mode === 'login';
+      $('tab-login').classList.toggle('is-active', login);
+      $('tab-signup').classList.toggle('is-active', !login);
+      $('tab-login').setAttribute('aria-selected', String(login));
+      $('tab-signup').setAttribute('aria-selected', String(!login));
+      $('name-group').classList.toggle('is-hidden', login);
+      $('role-group').classList.toggle('is-hidden', login);
+      $('heading').textContent = login ? 'Welcome back' : 'Create your account';
+      $('subheading').textContent = login
+        ? 'Sign in to track your purchase or manage your listings.'
+        : 'Join HomeStretch to book a near-complete home or list your own.';
+      $('submit').textContent = login ? 'Sign in' : 'Create account';
+      $('password').autocomplete = login ? 'current-password' : 'new-password';
+      showMessage('');
+    }
+
+    function showMessage(text, type = 'error') {
+      const box = $('message');
+      box.textContent = text;
+      box.className = text ? `dash-message is-${type}` : 'dash-message';
+    }
+
+    $('tab-login').addEventListener('click', () => setMode('login'));
+    $('tab-signup').addEventListener('click', () => setMode('signup'));
+
+    // The catalog's "Post Property" button links here with ?role=developer
+    if (new URLSearchParams(location.search).get('role') === 'developer') {
+      setMode('signup');
+      document.querySelector('input[name="role"][value="developer"]').checked = true;
+    }
+
+    // Already signed in? Go straight to the right page.
+    getUser().then(async (user) => {
+      if (user) window.location.href = landingFor(await getRole(user));
+    });
+
+    $('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = $('email').value.trim();
+      const password = $('password').value;
+
+      if (!email || password.length < 6) {
+        return showMessage('Enter a valid email and a password of at least 6 characters.');
+      }
+      if (mode === 'signup' && !$('fullName').value.trim()) {
+        return showMessage('Please enter your full name.');
+      }
+
+      $('submit').disabled = true;
+      showMessage('');
+      try {
+        let user;
+        if (mode === 'signup') {
+          const result = await signUp({ fullName: $('fullName').value.trim(), email, password, role: selectedRole() });
+          if (!result.session) {
+            showMessage('Account created. Check your email to confirm it, then sign in.', 'ok');
+            setMode('login');
+            return;
+          }
+          user = result.user;
+        } else {
+          user = (await signIn({ email, password })).user;
+        }
+        showMessage('Signed in. Redirecting…', 'ok');
+        window.location.href = landingFor(await getRole(user));
+      } catch (err) {
+        showMessage(err.message || 'Something went wrong. Please try again.');
+      } finally {
+        $('submit').disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
