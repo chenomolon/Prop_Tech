@@ -12,7 +12,8 @@ const {
     getMyListings,
     updateProperty,
     deleteProperty,
-    getMyPurchases
+    getMyPurchases,
+    
 } = require('../controllers/dashboardController');
 
 // Public Routes (No login required)
