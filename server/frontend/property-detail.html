@@ -1,2 +1,177 @@
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/assets/js/supabaseClient.js"></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HomeStretch | Property Details</title>
+  <link rel="stylesheet" href="assets/css/global.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">H</span>
+        <span class="brand-name">HomeStretch</span>
+      </a>
+      <nav class="nav-actions">
+        <a class="nav-link" href="catalog.html">Catalog</a>
+        <a class="nav-link" href="login.html">Sign In</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container" id="property-detail">
+      <p><a class="nav-link" href="catalog.html">&larr; Back to Properties</a></p>
+
+      <div id="detail-content" style="margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px;">
+        <div>
+          <div class="card-img" style="border-radius: var(--radius); margin-bottom: 16px;">
+            <img id="prop-image" src="assets/Images/villa.jpg" alt="Property photo">
+          </div>
+          <span class="badge" id="prop-status">85% Complete</span>
+          <h1 class="section-title" id="prop-title" style="margin-top: 12px;">Loading property...</h1>
+          <p class="card-loc" id="prop-location" style="margin-bottom: 16px;"></p>
+          <p id="prop-desc" style="color: var(--muted);">
+            Near-completion verified project. Customize your interior finishes before final handover.
+          </p>
+        </div>
+
+        <div class="feature" style="align-self: start;">
+          <p style="color: var(--muted); font-size: 0.9rem;">Total Price</p>
+          <h2 id="prop-price" style="font-size: 1.75rem; margin: 4px 0 20px;">KES 0</h2>
+
+          <form id="reserve-form" style="display: flex; flex-direction: column; gap: 14px;">
+            <label>
+              <span style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px;">Flooring Finish</span>
+              <select id="finish-floor" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);">
+                <option value="Porcelain Tiles">Porcelain Tiles (Standard)</option>
+                <option value="Engineered Hardwood">Engineered Hardwood</option>
+              </select>
+            </label>
+
+            <label>
+              <span style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px;">Wall Paint</span>
+              <select id="finish-paint" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);">
+                <option value="Warm White">Warm White</option>
+                <option value="Soft Grey">Soft Grey</option>
+              </select>
+            </label>
+
+            <label>
+              <span style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px;">Kitchen Countertop</span>
+              <select id="finish-kitchen" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);">
+                <option value="Granite">Granite</option>
+                <option value="Quartz">Quartz</option>
+              </select>
+            </label>
+
+            <button type="submit" class="btn btn-dark" style="margin-top: 8px; width: 100%;">
+              Reserve &amp; Proceed to Escrow
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">H</span>
+        <span>HomeStretch</span>
+      </a>
+      <p class="footer-copy">&copy; 2026 HomeStretch Real Estate. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabaseClient.js"></script>
+
+  <script>
+    const fallbackProperties = [
+      { id: 1, name: "Karen Hills Villa", location: "Karen, Nairobi", type: "villa", price: 65000000, completion: 85, image: "assets/Images/villa.jpg" },
+      { id: 2, name: "Westlands Skyline", location: "Westlands, Nairobi", type: "apartment", price: 18500000, completion: 85, image: "assets/Images/aptblck.jpg" },
+      { id: 3, name: "Runda Oasis Villa", location: "Runda, Nairobi", type: "villa", price: 85000000, completion: 92, image: "assets/Images/villa2.jpg" },
+      { id: 4, name: "Kilimani Azure Residences", location: "Kilimani, Nairobi", type: "apartment", price: 14500000, completion: 78, image: "assets/Images/aptblck2.jpg" },
+      { id: 5, name: "Lavington Garden Loft", location: "Lavington, Nairobi", type: "loft", price: 22000000, completion: 81, image: "assets/Images/loft.jpg" },
+      { id: 6, name: "Syokimau Maple Townhouse", location: "Syokimau, Machakos", type: "townhouse", price: 9500000, completion: 74, image: "assets/Images/twnhse.jpg" },
+      { id: 7, name: "Kileleshwa Terrace", location: "Kileleshwa, Nairobi", type: "townhouse", price: 28000000, completion: 90, image: "assets/Images/twnhse2.jpg" },
+      { id: 8, name: "Parklands Court Apartments", location: "Parklands, Nairobi", type: "apartment", price: 11500000, completion: 88, image: "assets/Images/aptblck3.jpg" },
+      { id: 9, name: "Muthaiga Heights Villa", location: "Muthaiga, Nairobi", type: "villa", price: 120000000, completion: 83, image: "assets/Images/villa3.jpg" },
+      { id: 10, name: "Langata Ridge Maisonette", location: "Langata, Nairobi", type: "maisonette", price: 24000000, completion: 76, image: "assets/Images/msnt.jpg" },
+      { id: 11, name: "Ruaka Greens Apartments", location: "Ruaka, Kiambu", type: "apartment", price: 7800000, completion: 91, image: "assets/Images/aptblck.jpg" },
+      { id: 12, name: "Kitengela Acacia Bungalow", location: "Kitengela, Kajiado", type: "bungalow", price: 6500000, completion: 79, image: "assets/Images/bnglw.jpg" },
+      { id: 13, name: "Athi River Sunrise Maisonette", location: "Athi River, Machakos", type: "maisonette", price: 8200000, completion: 87, image: "assets/Images/msnt.jpg" },
+      { id: 14, name: "Rongai Hillview Townhouse", location: "Rongai, Kajiado", type: "townhouse", price: 6900000, completion: 72, image: "assets/Images/twnhse3.jpg" },
+      { id: 15, name: "Thika Road Summit Apartments", location: "Roysambu, Nairobi", type: "apartment", price: 8900000, completion: 94, image: "assets/Images/aptblck2.jpg" },
+      { id: 16, name: "Loresho Ridge Villa", location: "Loresho, Nairobi", type: "villa", price: 55000000, completion: 80, image: "assets/Images/villa.jpg" }
+    ];
+
+    const propId = Number(new URLSearchParams(window.location.search).get("id")) || 1;
+
+    function renderProperty(p) {
+      document.title = `HomeStretch | ${p.name}`;
+      document.getElementById("prop-title").textContent = p.name;
+      document.getElementById("prop-location").textContent = p.location;
+      document.getElementById("prop-status").textContent = `${p.completion}% Complete`;
+      document.getElementById("prop-price").textContent = "KES " + Number(p.price).toLocaleString("en-US");
+      if (p.description) document.getElementById("prop-desc").textContent = p.description;
+
+      const img = document.getElementById("prop-image");
+      img.src = p.image;
+      img.alt = p.name;
+    }
+
+    async function initDetailPage() {
+      const localMatch = fallbackProperties.find(item => item.id === propId) || fallbackProperties[0];
+      renderProperty(localMatch);
+
+      try {
+        const res = await fetch(`/api/properties/${propId}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const p = data.property || data;
+        if (p && p.title) {
+          renderProperty({
+            id: p.id,
+            name: p.title,
+            location: p.location,
+            price: p.price,
+            completion: p.completion_percentage,
+            description: p.description,
+            image: p.image_url || localMatch.image
+          });
+        }
+      } catch (err) {}
+    }
+
+    document.getElementById("reserve-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        property_id: propId,
+        flooring: document.getElementById("finish-floor").value,
+        paint: document.getElementById("finish-paint").value,
+        kitchen: document.getElementById("finish-kitchen").value
+      };
+
+      try {
+        const res = await fetch("/api/payments/reserve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          alert("Reservation submitted! Proceeding to escrow.");
+        } else {
+          window.location.href = `login.html?redirect=property-detail.html?id=${propId}`;
+        }
+      } catch (err) {
+        alert(`Selected finishes saved for ${document.getElementById("prop-title").textContent}: ${payload.flooring}, ${payload.paint}, ${payload.kitchen}.`);
+      }
+    });
+
+    initDetailPage();
+  </script>
+</body>
+</html>
