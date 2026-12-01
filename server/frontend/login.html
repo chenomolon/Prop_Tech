@@ -67,7 +67,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/supabaseClient.js"></script>
   <script type="module">
-    import { signIn, signUp, getUser, getRole, landingFor } from './assets/js/auth.js';
+    import { signIn, signUp, getUser, getRole, landingFor, friendlyError } from './assets/js/auth.js';
 
     const $ = (id) => document.getElementById(id);
     const selectedRole = () => document.querySelector('input[name="role"]:checked').value;
@@ -132,8 +132,8 @@
         if (mode === 'signup') {
           const result = await signUp({ fullName: $('fullName').value.trim(), email, password, role: selectedRole() });
           if (!result.session) {
+            setMode('login'); // clears the message, so show ours after switching tabs
             showMessage('Account created. Check your email to confirm it, then sign in.', 'ok');
-            setMode('login');
             return;
           }
           user = result.user;
@@ -143,7 +143,7 @@
         showMessage('Signed in. Redirecting…', 'ok');
         window.location.href = landingFor(await getRole(user));
       } catch (err) {
-        showMessage(err.message || 'Something went wrong. Please try again.');
+        showMessage(friendlyError(err));
       } finally {
         $('submit').disabled = false;
       }

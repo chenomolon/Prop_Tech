@@ -60,7 +60,7 @@ app.use('/api', apiRoutes);
 app.use('/api/webhooks', webhookRoutes);
 
 // 5. 404 HANDLER FOR UNMATCHED API ROUTES
-app.use('/api/*', (req, res) => {
+app.use('/api/', (req, res) => {
     res.status(404).json({
         error: `API endpoint ${req.method} ${req.originalUrl} not found.`
     });

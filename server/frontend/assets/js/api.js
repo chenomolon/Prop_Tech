@@ -3,7 +3,7 @@
 // Needs supabaseClient.js to be loaded first (it defines the global `supabaseClient`).
 
 const API_BASE = '/api';
-const USE_MOCK = false; // true = fake data, handy for working on the pages without the server
+const USE_MOCK = false; // true = sample data, handy for working on the pages without the server
 
 async function getToken() {
   const { data } = await supabaseClient.auth.getSession();
