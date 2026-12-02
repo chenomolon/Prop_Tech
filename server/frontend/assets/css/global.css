@@ -15,7 +15,8 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body { font-family: system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); line-height: 1.5; }
-img, svg { display: block; max-width: 100%; }
+img, video, svg { display: block; max-width: 100%; }
+video { max-height: 100%; background: #111113;}
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 
@@ -65,8 +66,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .property-card, .card { scroll-snap-align: start; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: transform 0.15s, box-shadow 0.15s; }
 .property-card:hover, .card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); }
-.card-media { position: relative; aspect-ratio: 16 / 10; background: var(--surface-alt); overflow: hidden; }
-.card-media img, .card-img { width: 100%; height: 100%; object-fit: cover; }
+.card-media { position: relative; aspect-ratio: 16 / 10; min-width: 0; background: var(--surface-alt); overflow: hidden; }
+.card-media img,
+.card-media video,
+.card-img { width: 100%; height: 100%; object-fit: cover; }
 .card-badge, .badge { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(24, 24, 27, 0.85); color: #fff; font-size: 0.75rem; font-weight: 600; }
 .card-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .card-title { font-size: 1.05rem; font-weight: 600; }

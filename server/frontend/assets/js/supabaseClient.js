@@ -8,3 +8,5 @@ const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey, {
     detectSessionInUrl: true
   }
 });
+
+window.supabaseClient = supabaseClient;

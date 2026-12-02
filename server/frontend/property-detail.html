@@ -5,6 +5,100 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HomeStretch | Property Details</title>
   <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/catalog.css">
+  <style>
+    .media-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 15, 18, 0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .media-lightbox.is-open { display: flex; }
+    .media-lightbox-dialog {
+      position: relative;
+      width: min(920px, 94vw);
+      max-height: 90vh;
+      background: #141417;
+      color: #fff;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      padding: 16px;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 12px;
+    }
+    .media-lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .media-lightbox-counter {
+      font-size: 0.88rem;
+      color: #d4d4d8;
+      font-weight: 600;
+    }
+    .media-lightbox-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .media-lightbox-close:hover { background: rgba(255, 255, 255, 0.18); }
+    .media-lightbox-stage {
+      min-height: 220px;
+      max-height: 70vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: var(--radius-sm);
+      background: #0b0b0d;
+    }
+    .media-lightbox-stage img,
+    .media-lightbox-stage video {
+      max-width: 100%;
+      max-height: 70vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .media-lightbox-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .media-lightbox-btn {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .media-lightbox-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    @media (max-width: 640px) {
+      .media-lightbox-dialog { width: 96vw; max-height: 92vh; padding: 12px; }
+      .media-lightbox-stage,
+      .media-lightbox-stage img,
+      .media-lightbox-stage video { max-height: 62vh; }
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -24,11 +118,12 @@
     <div class="container" id="property-detail">
       <p><a class="nav-link" href="catalog.html">&larr; Back to Properties</a></p>
 
-      <div id="detail-content" style="margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px;">
-        <div>
-          <div class="card-img" style="border-radius: var(--radius); margin-bottom: 16px;">
+      <div id="detail-content" style="margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; align-items: start;">
+        <div class="detail-media-col">
+          <div id="prop-media-stage" class="detail-media-stage" style="margin-bottom: 12px; cursor: zoom-in;" title="Click to view in slideshow modal">
             <img id="prop-image" src="assets/Images/villa.jpg" alt="Property photo">
           </div>
+          <div id="prop-media-gallery" class="detail-media-gallery" aria-label="Property media gallery" style="margin-bottom: 16px;"></div>
           <span class="badge" id="prop-status">85% Complete</span>
           <h1 class="section-title" id="prop-title" style="margin-top: 12px;">Loading property...</h1>
           <p class="card-loc" id="prop-location" style="margin-bottom: 16px;"></p>
@@ -66,14 +161,33 @@
               </select>
             </label>
 
-            <button type="submit" class="btn btn-dark" style="margin-top: 8px; width: 100%;">
-              Reserve &amp; Proceed to Escrow
+            <a id="customize-link" href="customizations.html" class="btn btn-outline" style="margin-top: 4px; width: 100%;">
+              Request Custom Changes &amp; Additions
+            </a>
+
+            <button type="submit" class="btn btn-dark" style="width: 100%;">
+              Reserve &amp; Proceed to Payment
             </button>
           </form>
         </div>
       </div>
     </div>
   </main>
+
+  <!-- Slideshow Modal with Blurred Backdrop -->
+  <div id="media-lightbox" class="media-lightbox" role="dialog" aria-modal="true" aria-label="Property media slideshow">
+    <div class="media-lightbox-dialog">
+      <div class="media-lightbox-top">
+        <span id="lightbox-counter" class="media-lightbox-counter">1 / 1</span>
+        <button type="button" id="lightbox-close" class="media-lightbox-close" aria-label="Close slideshow">&times;</button>
+      </div>
+      <div id="lightbox-stage" class="media-lightbox-stage"></div>
+      <div class="media-lightbox-controls">
+        <button type="button" id="lightbox-prev" class="media-lightbox-btn">&larr; Previous</button>
+        <button type="button" id="lightbox-next" class="media-lightbox-btn">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
 
   <footer class="site-footer">
     <div class="container footer-inner">
@@ -90,49 +204,189 @@
 
   <script>
     const fallbackProperties = [
-      { id: 1, name: "Karen Hills Villa", location: "Karen, Nairobi", type: "villa", price: 65000000, completion: 85, image: "assets/Images/villa.jpg" },
-      { id: 2, name: "Westlands Skyline", location: "Westlands, Nairobi", type: "apartment", price: 18500000, completion: 85, image: "assets/Images/aptblck.jpg" },
-      { id: 3, name: "Runda Oasis Villa", location: "Runda, Nairobi", type: "villa", price: 85000000, completion: 92, image: "assets/Images/villa2.jpg" },
-      { id: 4, name: "Kilimani Azure Residences", location: "Kilimani, Nairobi", type: "apartment", price: 14500000, completion: 78, image: "assets/Images/aptblck2.jpg" },
-      { id: 5, name: "Lavington Garden Loft", location: "Lavington, Nairobi", type: "loft", price: 22000000, completion: 81, image: "assets/Images/loft.jpg" },
-      { id: 6, name: "Syokimau Maple Townhouse", location: "Syokimau, Machakos", type: "townhouse", price: 9500000, completion: 74, image: "assets/Images/twnhse.jpg" },
-      { id: 7, name: "Kileleshwa Terrace", location: "Kileleshwa, Nairobi", type: "townhouse", price: 28000000, completion: 90, image: "assets/Images/twnhse2.jpg" },
-      { id: 8, name: "Parklands Court Apartments", location: "Parklands, Nairobi", type: "apartment", price: 11500000, completion: 88, image: "assets/Images/aptblck3.jpg" },
-      { id: 9, name: "Muthaiga Heights Villa", location: "Muthaiga, Nairobi", type: "villa", price: 120000000, completion: 83, image: "assets/Images/villa3.jpg" },
-      { id: 10, name: "Langata Ridge Maisonette", location: "Langata, Nairobi", type: "maisonette", price: 24000000, completion: 76, image: "assets/Images/msnt.jpg" },
-      { id: 11, name: "Ruaka Greens Apartments", location: "Ruaka, Kiambu", type: "apartment", price: 7800000, completion: 91, image: "assets/Images/aptblck.jpg" },
-      { id: 12, name: "Kitengela Acacia Bungalow", location: "Kitengela, Kajiado", type: "bungalow", price: 6500000, completion: 79, image: "assets/Images/bnglw.jpg" },
-      { id: 13, name: "Athi River Sunrise Maisonette", location: "Athi River, Machakos", type: "maisonette", price: 8200000, completion: 87, image: "assets/Images/msnt.jpg" },
-      { id: 14, name: "Rongai Hillview Townhouse", location: "Rongai, Kajiado", type: "townhouse", price: 6900000, completion: 72, image: "assets/Images/twnhse3.jpg" },
-      { id: 15, name: "Thika Road Summit Apartments", location: "Roysambu, Nairobi", type: "apartment", price: 8900000, completion: 94, image: "assets/Images/aptblck2.jpg" },
-      { id: 16, name: "Loresho Ridge Villa", location: "Loresho, Nairobi", type: "villa", price: 55000000, completion: 80, image: "assets/Images/villa.jpg" }
+      { id: 1, name: "Karen Hills Villa", location: "Karen, Nairobi", type: "villa", price: 65000000, completion: 85, image: "assets/Images/villa.jpg", media: ["assets/Images/villa.jpg"] },
+      { id: 2, name: "Westlands Skyline", location: "Westlands, Nairobi", type: "apartment", price: 18500000, completion: 85, image: "assets/Images/aptblck.jpg", media: ["assets/Images/aptblck.jpg"] },
+      { id: 3, name: "Runda Oasis Villa", location: "Runda, Nairobi", type: "villa", price: 85000000, completion: 92, image: "assets/Images/villa2.jpg", media: ["assets/Images/villa2.jpg"] },
+      { id: 4, name: "Kilimani Azure Residences", location: "Kilimani, Nairobi", type: "apartment", price: 14500000, completion: 78, image: "assets/Images/aptblck2.jpg", media: ["assets/Images/aptblck2.jpg"] },
+      { id: 5, name: "Lavington Garden Loft", location: "Lavington, Nairobi", type: "loft", price: 22000000, completion: 81, image: "assets/Images/loft.jpg", media: ["assets/Images/loft.jpg"] },
+      { id: 6, name: "Syokimau Maple Townhouse", location: "Syokimau, Machakos", type: "townhouse", price: 9500000, completion: 74, image: "assets/Images/twnhse.jpg", media: ["assets/Images/twnhse.jpg"] },
+      { id: 7, name: "Kileleshwa Terrace", location: "Kileleshwa, Nairobi", type: "townhouse", price: 28000000, completion: 90, image: "assets/Images/twnhse2.jpg", media: ["assets/Images/twnhse2.jpg"] },
+      { id: 8, name: "Parklands Court Apartments", location: "Parklands, Nairobi", type: "apartment", price: 11500000, completion: 88, image: "assets/Images/aptblck3.jpg", media: ["assets/Images/aptblck3.jpg"] },
+      { id: 9, name: "Muthaiga Heights Villa", location: "Muthaiga, Nairobi", type: "villa", price: 120000000, completion: 83, image: "assets/Images/villa3.jpg", media: ["assets/Images/villa3.jpg"] },
+      { id: 10, name: "Langata Ridge Maisonette", location: "Langata, Nairobi", type: "maisonette", price: 24000000, completion: 76, image: "assets/Images/msnt.jpg", media: ["assets/Images/msnt.jpg"] },
+      { id: 11, name: "Ruaka Greens Apartments", location: "Ruaka, Kiambu", type: "apartment", price: 7800000, completion: 91, image: "assets/Images/aptblck.jpg", media: ["assets/Images/aptblck.jpg"] },
+      { id: 12, name: "Kitengela Acacia Bungalow", location: "Kitengela, Kajiado", type: "bungalow", price: 6500000, completion: 79, image: "assets/Images/bnglw.jpg", media: ["assets/Images/bnglw.jpg"] },
+      { id: 13, name: "Athi River Sunrise Maisonette", location: "Athi River, Machakos", type: "maisonette", price: 8200000, completion: 87, image: "assets/Images/msnt.jpg", media: ["assets/Images/msnt.jpg"] },
+      { id: 14, name: "Rongai Hillview Townhouse", location: "Rongai, Kajiado", type: "townhouse", price: 6900000, completion: 72, image: "assets/Images/twnhse3.jpg", media: ["assets/Images/twnhse3.jpg"] },
+      { id: 15, name: "Thika Road Summit Apartments", location: "Roysambu, Nairobi", type: "apartment", price: 8900000, completion: 94, image: "assets/Images/aptblck2.jpg", media: ["assets/Images/aptblck2.jpg"] },
+      { id: 16, name: "Loresho Ridge Villa", location: "Loresho, Nairobi", type: "villa", price: 55000000, completion: 80, image: "assets/Images/villa.jpg", media: ["assets/Images/villa.jpg"] }
     ];
 
-    const propId = Number(new URLSearchParams(window.location.search).get("id")) || 1;
+    const rawId = new URLSearchParams(window.location.search).get("id");
+    const propId = rawId || "1";
+
+    let currentMediaList = [];
+    let currentMediaIndex = 0;
+    let currentPropertyTitle = "Property";
+
+    function isVideoUrl(url) {
+      return typeof url === "string" && /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url.trim());
+    }
+
+    function normalizeMediaList(p, fallbackImg) {
+      const combined = [];
+      if (Array.isArray(p.media_urls)) combined.push(...p.media_urls);
+      if (Array.isArray(p.media)) combined.push(...p.media);
+      if (p.image_url) combined.push(p.image_url);
+      if (p.image) combined.push(p.image);
+      if (fallbackImg) combined.push(fallbackImg);
+
+      const cleaned = combined
+        .map((u) => (typeof u === "string" ? u.trim() : ""))
+        .filter(Boolean);
+
+      return [...new Set(cleaned)];
+    }
+
+    function buildMediaElement(url, altText, mode = "thumb") {
+      if (isVideoUrl(url)) {
+        const video = document.createElement("video");
+        video.src = url;
+        video.controls = mode === "modal" || mode === "stage";
+        video.muted = mode === "thumb";
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.setAttribute("aria-label", altText);
+        return video;
+      }
+
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = altText;
+      if (mode === "thumb") img.loading = "lazy";
+      return img;
+    }
+
+    function setActiveThumb(activeIndex) {
+      const thumbs = document.querySelectorAll("#prop-media-gallery .detail-media-thumb");
+      thumbs.forEach((btn, idx) => {
+        const active = idx === activeIndex;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    function setMainMedia(index = 0) {
+      if (!currentMediaList.length) return;
+      currentMediaIndex = ((index % currentMediaList.length) + currentMediaList.length) % currentMediaList.length;
+      const url = currentMediaList[currentMediaIndex];
+      const stage = document.getElementById("prop-media-stage");
+      stage.replaceChildren(buildMediaElement(url, currentPropertyTitle, "stage"));
+      setActiveThumb(currentMediaIndex);
+    }
+
+    function renderLightboxSlide(index) {
+      if (!currentMediaList.length) return;
+      currentMediaIndex = ((index % currentMediaList.length) + currentMediaList.length) % currentMediaList.length;
+      const url = currentMediaList[currentMediaIndex];
+      const stage = document.getElementById("lightbox-stage");
+      const counter = document.getElementById("lightbox-counter");
+      stage.replaceChildren(buildMediaElement(url, `${currentPropertyTitle} (${currentMediaIndex + 1})`, "modal"));
+      counter.textContent = `${currentMediaIndex + 1} / ${currentMediaList.length}`;
+      setActiveThumb(currentMediaIndex);
+    }
+
+    function openLightbox(index = currentMediaIndex) {
+      if (!currentMediaList.length) return;
+      renderLightboxSlide(index);
+      document.getElementById("media-lightbox").classList.add("is-open");
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById("media-lightbox");
+      modal.classList.remove("is-open");
+      const playingVideo = modal.querySelector("video");
+      if (playingVideo) playingVideo.pause();
+    }
 
     function renderProperty(p) {
-      document.title = `HomeStretch | ${p.name}`;
-      document.getElementById("prop-title").textContent = p.name;
-      document.getElementById("prop-location").textContent = p.location;
-      document.getElementById("prop-status").textContent = `${p.completion}% Complete`;
-      document.getElementById("prop-price").textContent = "KES " + Number(p.price).toLocaleString("en-US");
+      currentPropertyTitle = p.name || "Property";
+      const resolvedId = p.id ?? propId;
+      document.title = `HomeStretch | ${currentPropertyTitle}`;
+      document.getElementById("prop-title").textContent = currentPropertyTitle;
+      document.getElementById("prop-location").textContent = p.location || "";
+      document.getElementById("prop-status").textContent = `${p.completion ?? 0}% Complete`;
+      document.getElementById("prop-price").textContent = "KES " + Number(p.price || 0).toLocaleString("en-KE");
       if (p.description) document.getElementById("prop-desc").textContent = p.description;
 
-      const img = document.getElementById("prop-image");
-      img.src = p.image;
-      img.alt = p.name;
+      const customizeLink = document.getElementById("customize-link");
+      if (customizeLink) {
+        customizeLink.href = `customizations.html?id=${encodeURIComponent(String(resolvedId))}`;
+      }
+
+      currentMediaList = p.media || [p.image || "assets/Images/villa.jpg"];
+      const gallery = document.getElementById("prop-media-gallery");
+      gallery.replaceChildren();
+
+      if (currentMediaList.length > 1) {
+        currentMediaList.forEach((url, idx) => {
+          const thumbBtn = document.createElement("button");
+          thumbBtn.type = "button";
+          thumbBtn.className = "detail-media-thumb";
+          thumbBtn.setAttribute("aria-label", `View media ${idx + 1} of ${currentMediaList.length}`);
+          thumbBtn.setAttribute("aria-pressed", String(idx === 0));
+          thumbBtn.appendChild(buildMediaElement(url, `${currentPropertyTitle} thumbnail ${idx + 1}`, "thumb"));
+          thumbBtn.addEventListener("click", () => {
+            setMainMedia(idx);
+            openLightbox(idx);
+          });
+          gallery.appendChild(thumbBtn);
+        });
+      }
+
+      setMainMedia(0);
+    }
+
+    document.getElementById("prop-media-stage")?.addEventListener("click", (e) => {
+      if (e.target.tagName === "VIDEO") return;
+      openLightbox(currentMediaIndex);
+    });
+    document.getElementById("lightbox-close")?.addEventListener("click", closeLightbox);
+    document.getElementById("lightbox-prev")?.addEventListener("click", () => renderLightboxSlide(currentMediaIndex - 1));
+    document.getElementById("lightbox-next")?.addEventListener("click", () => renderLightboxSlide(currentMediaIndex + 1));
+    document.getElementById("media-lightbox")?.addEventListener("click", (e) => {
+      if (e.target.id === "media-lightbox") closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      const isOpen = document.getElementById("media-lightbox")?.classList.contains("is-open");
+      if (!isOpen) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") renderLightboxSlide(currentMediaIndex - 1);
+      if (e.key === "ArrowRight") renderLightboxSlide(currentMediaIndex + 1);
+    });
+
+    async function getAccessToken() {
+      const client = window.supabaseClient || globalThis.supabaseClient;
+      if (!client?.auth) return null;
+      const { data } = await client.auth.getSession();
+      return data?.session?.access_token || null;
     }
 
     async function initDetailPage() {
-      const localMatch = fallbackProperties.find(item => item.id === propId) || fallbackProperties[0];
-      renderProperty(localMatch);
+      const localMatch =
+        fallbackProperties.find((item) => String(item.id) === String(propId)) || fallbackProperties[0];
+      renderProperty({
+        ...localMatch,
+        media: normalizeMediaList(localMatch, localMatch.image)
+      });
 
       try {
-        const res = await fetch(`/api/properties/${propId}`);
+        const res = await fetch(`/api/properties/${encodeURIComponent(propId)}`);
         if (!res.ok) return;
         const data = await res.json();
         const p = data.property || data;
         if (p && p.title) {
+          const mediaList = normalizeMediaList(p, localMatch.image);
           renderProperty({
             id: p.id,
             name: p.title,
@@ -140,10 +394,13 @@
             price: p.price,
             completion: p.completion_percentage,
             description: p.description,
-            image: p.image_url || localMatch.image
+            image: p.image_url || mediaList[0] || localMatch.image,
+            media: mediaList
           });
         }
-      } catch (err) {}
+      } catch {
+        // Fallback listing stays displayed if API is unreachable
+      }
     }
 
     document.getElementById("reserve-form")?.addEventListener("submit", async (e) => {
@@ -155,19 +412,35 @@
         kitchen: document.getElementById("finish-kitchen").value
       };
 
+      const token = await getAccessToken();
+      if (!token) {
+        window.location.href = `login.html?redirect=${encodeURIComponent(`property-detail.html?id=${propId}`)}`;
+        return;
+      }
+
       try {
         const res = await fetch("/api/payments/reserve", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
           body: JSON.stringify(payload)
         });
-        if (res.ok) {
-          alert("Reservation submitted! Proceeding to escrow.");
-        } else {
-          window.location.href = `login.html?redirect=property-detail.html?id=${propId}`;
+
+        if (res.status === 401) {
+          window.location.href = `login.html?redirect=${encodeURIComponent(`property-detail.html?id=${propId}`)}`;
+          return;
         }
-      } catch (err) {
-        alert(`Selected finishes saved for ${document.getElementById("prop-title").textContent}: ${payload.flooring}, ${payload.paint}, ${payload.kitchen}.`);
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          alert(data.error || data.message || "Could not complete reservation.");
+          return;
+        }
+        alert("Reservation submitted! Proceeding to escrow.");
+      } catch {
+        alert(`Selected finishes saved for ${currentPropertyTitle}: ${payload.flooring}, ${payload.paint}, ${payload.kitchen}.`);
       }
     });
 

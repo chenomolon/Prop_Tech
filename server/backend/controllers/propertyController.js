@@ -10,9 +10,10 @@ const ALLOWED_PROPERTY_TYPES = [
 ]
 
 // Helper prevent image url from receiving a video
-function isVideoUrl(url) {
-    return typeof url === 'string' && /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
-}
+// Decided to let image_url be both either a video or image
+// function isVideoUrl(url) {
+//     return typeof url === 'string' && /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
+// }
 
 // GET all available properties (with optional filters for Member 2's Catalog)
 const getAllProperties = async (req, res) => {
@@ -166,22 +167,30 @@ const createProperty = async (req, res) => {
             : [];
 
         // 3. Determine safe cover image_url (never allow a video file in image_url)
-        let coverImage = '';
+        // let coverImage = '';
+        // if (typeof image_url === 'string' && image_url.trim().length > 0) {
+        //     if (isVideoUrl(image_url.trim())) {
+        //         return res.status(400).json({
+        //             error: 'image_url cannot be a video file. Use media_urls for videos.'
+        //         });
+        //     }
+        //     coverImage = image_url.trim();
+        // } else if (cleanMediaUrls.length > 0) {
+        //     const firstImage = cleanMediaUrls.find(url => !isVideoUrl(url));
+        //     if (firstImage) coverImage = firstImage;
+        // }
+
+        //3. Determine media URL for image_url (now accepts both images and videos)
+        let coverMedia = '';
         if (typeof image_url === 'string' && image_url.trim().length > 0) {
-            if (isVideoUrl(image_url.trim())) {
-                return res.status(400).json({
-                    error: 'image_url cannot be a video file. Use media_urls for videos.'
-                });
-            }
-            coverImage = image_url.trim();
+            coverMedia = image_url.trim();
         } else if (cleanMediaUrls.length > 0) {
-            const firstImage = cleanMediaUrls.find(url => !isVideoUrl(url));
-            if (firstImage) coverImage = firstImage;
+            coverMedia = cleanMediaUrls[0]
         }
 
         // Ensure coverImage is also present in media_urls if provided
-        const finalMediaUrls = coverImage && !cleanMediaUrls.includes(coverImage)
-            ? [coverImage, ...cleanMediaUrls]
+        const finalMediaUrls = coverMedia && !cleanMediaUrls.includes(coverMedia)
+            ? [coverMedia, ...cleanMediaUrls]
             : cleanMediaUrls;
 
         // 4. Insert the property
@@ -195,7 +204,7 @@ const createProperty = async (req, res) => {
                 completion_percentage: completionNum,
                 location: location.trim(),
                 property_type: normalizedType,
-                image_url: coverImage,
+                image_url: coverMedia,
                 media_urls: finalMediaUrls
             }])
             .select()
@@ -231,40 +240,126 @@ const createProperty = async (req, res) => {
 };
 
 // POST save buyer customization selections (for Member 3's Configurator)
-const saveBuyerSelections = async (req, res) => {
-    try {
-        const { property_id, option_ids } = req.body; // Array of selected option UUIDs
-
-        if (!property_id || !Array.isArray(option_ids)) {
-            return res.status(400).json({ error: 'Invalid property_id or option_ids.' });
-        }
-
-        // Clear previous selections for this property by this buyer so they can update freely
-        await supabase
-            .from('buyer_selections')
-            .delete()
-            .eq('property_id', property_id)
-            .eq('buyer_id', req.user.id);
-
-        if (option_ids.length > 0) {
-            const records = option_ids.map(optId => ({
-                property_id,
-                buyer_id: req.user.id,
-                option_id: optId
-            }));
-
-            const { error } = await supabase
-                .from('buyer_selections')
-                .insert(records);
-
-            if (error) throw error;
-        }
-
-        res.status(200).json({ message: 'Customizations saved successfully!' });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+async function saveBuyerSelections(req, res) {
+  try {
+    const buyerId = req.user?.id;
+    if (!buyerId) {
+      return res.status(401).json({ error: "Authentication required." });
     }
-};
+
+    const { property_id, option_ids, custom_notes } = req.body || {};
+
+    if (!property_id) {
+      return res.status(400).json({ error: "property_id is required." });
+    }
+
+    const normalizedOptionIds = Array.isArray(option_ids)
+      ? [...new Set(option_ids.map((id) => String(id).trim()).filter(Boolean))]
+      : [];
+
+    const normalizedNotes =
+      typeof custom_notes === "string" && custom_notes.trim().length > 0
+        ? custom_notes.trim().slice(0, 2000)
+        : null;
+
+    if (normalizedOptionIds.length === 0 && !normalizedNotes) {
+      return res.status(400).json({
+        error: "Provide at least one customization option or custom notes."
+      });
+    }
+
+    // Replace prior selections for this buyer & property so re-submitting stays idempotent
+    const { error: deleteError } = await supabase
+      .from("buyer_selections")
+      .delete()
+      .eq("property_id", property_id)
+      .eq("buyer_id", buyerId);
+
+    if (deleteError) {
+      console.error("Failed to clear previous buyer selections:", deleteError);
+      return res.status(500).json({ error: "Failed to update existing selections." });
+    }
+
+    let insertedRows = [];
+
+    if (normalizedOptionIds.length > 0) {
+      const rowsToInsert = normalizedOptionIds.map((optionId, index) => {
+        const row = {
+          property_id,
+          buyer_id: buyerId,
+          option_id: optionId
+        };
+        // Attach custom_notes on the first row if the column exists in buyer_selections
+        if (normalizedNotes && index === 0) {
+          row.custom_notes = normalizedNotes;
+        }
+        return row;
+      });
+
+      const { data, error: insertError } = await supabase
+        .from("buyer_selections")
+        .insert(rowsToInsert)
+        .select();
+
+      // Fallback if custom_notes column isn't added yet in buyer_selections
+      if (insertError && normalizedNotes && /custom_notes/i.test(insertError.message || "")) {
+        const fallbackRows = normalizedOptionIds.map((optionId) => ({
+          property_id,
+          buyer_id: buyerId,
+          option_id: optionId
+        }));
+        const retry = await supabase
+          .from("buyer_selections")
+          .insert(fallbackRows)
+          .select();
+
+        if (retry.error) {
+          console.error("Failed to insert buyer selections:", retry.error);
+          return res.status(500).json({ error: "Failed to save customization selections." });
+        }
+        insertedRows = retry.data || [];
+      } else if (insertError) {
+        console.error("Failed to insert buyer selections:", insertError);
+        return res.status(500).json({ error: "Failed to save customization selections." });
+      } else {
+        insertedRows = data || [];
+      }
+    } else if (normalizedNotes) {
+      // Buyer submitted custom notes only, without selecting a catalog option
+      const { data, error: noteInsertError } = await supabase
+        .from("buyer_selections")
+        .insert([
+          {
+            property_id,
+            buyer_id: buyerId,
+            option_id: null,
+            custom_notes: normalizedNotes
+          }
+        ])
+        .select();
+
+      if (noteInsertError) {
+        console.error("Failed to save custom notes:", noteInsertError);
+        return res.status(400).json({
+          error:
+            "Could not save custom notes alone. Ensure buyer_selections allows null option_id and has a custom_notes column."
+        });
+      }
+      insertedRows = data || [];
+    }
+
+    return res.status(200).json({
+      message: "Customizations saved successfully.",
+      property_id,
+      option_ids: normalizedOptionIds,
+      custom_notes: normalizedNotes,
+      selections: insertedRows
+    });
+  } catch (err) {
+    console.error("Unexpected error in saveBuyerSelections:", err);
+    return res.status(500).json({ error: "Internal server error." });
+  }
+}
 
 module.exports = {
     getAllProperties,

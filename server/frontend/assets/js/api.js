@@ -6,7 +6,9 @@ const API_BASE = '/api';
 const USE_MOCK = false; // true = sample data, handy for working on the pages without the server
 
 async function getToken() {
-  const { data } = await supabaseClient.auth.getSession();
+  const client = window.supabaseClient || globalThis.supabaseClient;
+  if (!client?.auth) return null;
+  const { data } = await client.auth.getSession();
   return data?.session?.access_token || null;
 }
 

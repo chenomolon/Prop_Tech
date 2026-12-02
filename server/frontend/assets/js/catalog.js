@@ -10,24 +10,24 @@ const defaultImages = {
   bungalow: "assets/Images/bnglw.jpg"
 };
 
-// ---------- 1. DATA ----------
+// ---------- 1. FALLBACK DATA ----------
 let properties = [
-  { id: 1, name: "Karen Hills Villa", location: "Karen, Nairobi", type: "villa", price: 65000000, completion: 85, image: "assets/Images/villa.jpg" },
-  { id: 2, name: "Westlands Skyline", location: "Westlands, Nairobi", type: "apartment", price: 18500000, completion: 85, image: "assets/Images/aptblck.jpg" },
-  { id: 3, name: "Runda Oasis Villa", location: "Runda, Nairobi", type: "villa", price: 85000000, completion: 92, image: "assets/Images/villa2.jpg" },
-  { id: 4, name: "Kilimani Azure Residences", location: "Kilimani, Nairobi", type: "apartment", price: 14500000, completion: 78, image: "assets/Images/aptblck2.jpg" },
-  { id: 5, name: "Lavington Garden Loft", location: "Lavington, Nairobi", type: "loft", price: 22000000, completion: 81, image: "assets/Images/loft.jpg" },
-  { id: 6, name: "Syokimau Maple Townhouse", location: "Syokimau, Machakos", type: "townhouse", price: 9500000, completion: 74, image: "assets/Images/twnhse.jpg" },
-  { id: 7, name: "Kileleshwa Terrace", location: "Kileleshwa, Nairobi", type: "townhouse", price: 28000000, completion: 90, image: "assets/Images/twnhse2.jpg" },
-  { id: 8, name: "Parklands Court Apartments", location: "Parklands, Nairobi", type: "apartment", price: 11500000, completion: 88, image: "assets/Images/aptblck3.jpg" },
-  { id: 9, name: "Muthaiga Heights Villa", location: "Muthaiga, Nairobi", type: "villa", price: 120000000, completion: 83, image: "assets/Images/villa3.jpg" },
-  { id: 10, name: "Langata Ridge Maisonette", location: "Langata, Nairobi", type: "maisonette", price: 24000000, completion: 76, image: "assets/Images/msnt.jpg" },
-  { id: 11, name: "Ruaka Greens Apartments", location: "Ruaka, Kiambu", type: "apartment", price: 7800000, completion: 91, image: "assets/Images/aptblck.jpg" },
-  { id: 12, name: "Kitengela Acacia Bungalow", location: "Kitengela, Kajiado", type: "bungalow", price: 6500000, completion: 79, image: "assets/Images/bnglw.jpg" },
-  { id: 13, name: "Athi River Sunrise Maisonette", location: "Athi River, Machakos", type: "maisonette", price: 8200000, completion: 87, image: "assets/Images/msnt.jpg" },
-  { id: 14, name: "Rongai Hillview Townhouse", location: "Rongai, Kajiado", type: "townhouse", price: 6900000, completion: 72, image: "assets/Images/twnhse3.jpg" },
-  { id: 15, name: "Thika Road Summit Apartments", location: "Roysambu, Nairobi", type: "apartment", price: 8900000, completion: 94, image: "assets/Images/aptblck2.jpg" },
-  { id: 16, name: "Loresho Ridge Villa", location: "Loresho, Nairobi", type: "villa", price: 55000000, completion: 80, image: "assets/Images/villa.jpg" }
+  { id: 1, name: "Karen Hills Villa", location: "Karen, Nairobi", type: "villa", price: 65000000, completion: 85, image: "assets/Images/villa.jpg", media: ["assets/Images/villa.jpg"] },
+  { id: 2, name: "Westlands Skyline", location: "Westlands, Nairobi", type: "apartment", price: 18500000, completion: 85, image: "assets/Images/aptblck.jpg", media: ["assets/Images/aptblck.jpg"] },
+  { id: 3, name: "Runda Oasis Villa", location: "Runda, Nairobi", type: "villa", price: 85000000, completion: 92, image: "assets/Images/villa2.jpg", media: ["assets/Images/villa2.jpg"] },
+  { id: 4, name: "Kilimani Azure Residences", location: "Kilimani, Nairobi", type: "apartment", price: 14500000, completion: 78, image: "assets/Images/aptblck2.jpg", media: ["assets/Images/aptblck2.jpg"] },
+  { id: 5, name: "Lavington Garden Loft", location: "Lavington, Nairobi", type: "loft", price: 22000000, completion: 81, image: "assets/Images/loft.jpg", media: ["assets/Images/loft.jpg"] },
+  { id: 6, name: "Syokimau Maple Townhouse", location: "Syokimau, Machakos", type: "townhouse", price: 9500000, completion: 74, image: "assets/Images/twnhse.jpg", media: ["assets/Images/twnhse.jpg"] },
+  { id: 7, name: "Kileleshwa Terrace", location: "Kileleshwa, Nairobi", type: "townhouse", price: 28000000, completion: 90, image: "assets/Images/twnhse2.jpg", media: ["assets/Images/twnhse2.jpg"] },
+  { id: 8, name: "Parklands Court Apartments", location: "Parklands, Nairobi", type: "apartment", price: 11500000, completion: 88, image: "assets/Images/aptblck3.jpg", media: ["assets/Images/aptblck3.jpg"] },
+  { id: 9, name: "Muthaiga Heights Villa", location: "Muthaiga, Nairobi", type: "villa", price: 120000000, completion: 83, image: "assets/Images/villa3.jpg", media: ["assets/Images/villa3.jpg"] },
+  { id: 10, name: "Langata Ridge Maisonette", location: "Langata, Nairobi", type: "maisonette", price: 24000000, completion: 76, image: "assets/Images/msnt.jpg", media: ["assets/Images/msnt.jpg"] },
+  { id: 11, name: "Ruaka Greens Apartments", location: "Ruaka, Kiambu", type: "apartment", price: 7800000, completion: 91, image: "assets/Images/aptblck.jpg", media: ["assets/Images/aptblck.jpg"] },
+  { id: 12, name: "Kitengela Acacia Bungalow", location: "Kitengela, Kajiado", type: "bungalow", price: 6500000, completion: 79, image: "assets/Images/bnglw.jpg", media: ["assets/Images/bnglw.jpg"] },
+  { id: 13, name: "Athi River Sunrise Maisonette", location: "Athi River, Machakos", type: "maisonette", price: 8200000, completion: 87, image: "assets/Images/msnt.jpg", media: ["assets/Images/msnt.jpg"] },
+  { id: 14, name: "Rongai Hillview Townhouse", location: "Rongai, Kajiado", type: "townhouse", price: 6900000, completion: 72, image: "assets/Images/twnhse3.jpg", media: ["assets/Images/twnhse3.jpg"] },
+  { id: 15, name: "Thika Road Summit Apartments", location: "Roysambu, Nairobi", type: "apartment", price: 8900000, completion: 94, image: "assets/Images/aptblck2.jpg", media: ["assets/Images/aptblck2.jpg"] },
+  { id: 16, name: "Loresho Ridge Villa", location: "Loresho, Nairobi", type: "villa", price: 55000000, completion: 80, image: "assets/Images/villa.jpg", media: ["assets/Images/villa.jpg"] }
 ];
 
 const typeNames = {
@@ -43,21 +43,56 @@ const pinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-
 
 // ---------- 2. HELPERS ----------
 function formatPrice(price) {
-  return "KES " + Number(price).toLocaleString("en-US");
+  return "KES " + Number(price || 0).toLocaleString("en-KE");
+}
+
+function isVideoMedia(url) {
+  return typeof url === "string" && /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url.trim());
+}
+
+function escapeAttr(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function getCardMediaUrl(p) {
+  if (p.image && String(p.image).trim()) return String(p.image).trim();
+  if (Array.isArray(p.media) && p.media.length > 0) return String(p.media[0]).trim();
+  return defaultImages[p.type] || "assets/Images/villa.jpg";
+}
+
+function renderCardMedia(url, altText) {
+  const safeUrl = escapeAttr(url);
+  const safeAlt = escapeAttr(altText);
+  if (isVideoMedia(url)) {
+    return `<video src="${safeUrl}" muted playsinline preload="metadata" aria-label="${safeAlt}"></video>`;
+  }
+  return `<img src="${safeUrl}" alt="${safeAlt}" loading="lazy">`;
 }
 
 function makeCard(p) {
-  const imgSrc = p.image || defaultImages[p.type] || "assets/Images/villa.jpg";
+  const mediaUrl = getCardMediaUrl(p);
+  const completion = Number(p.completion) || 0;
   return `
     <article class="property-card">
-      <a class="card-link" href="property-detail.html?id=${p.id}">
-        <div class="card-img"><img src="${imgSrc}" alt="${p.name}" loading="lazy"></div>
+      <a class="card-link" href="property-detail.html?id=${encodeURIComponent(String(p.id))}">
+        <div class="card-img">${renderCardMedia(mediaUrl, p.name)}</div>
         <div class="card-body">
           <div class="card-top">
-            <h3>${p.name}</h3>
-            <span class="badge">${p.completion}% Complete</span>
+            <h3>${escapeHtml(p.name)}</h3>
+            <span class="badge">${completion}% Complete</span>
           </div>
-          <p class="card-loc">${pinIcon}${p.location}</p>
+          <p class="card-loc">${pinIcon}${escapeHtml(p.location || "")}</p>
           <div class="card-foot">
             <strong>${formatPrice(p.price)}</strong>
             <span>View Details</span>
@@ -68,20 +103,22 @@ function makeCard(p) {
   `;
 }
 
-function fillSelect(select, firstLabel, options) {
+function fillSelect(select, firstLabel, options, selectedValue = "") {
   if (!select) return;
-  let html = `<option value="">${firstLabel}</option>`;
-  options.forEach(function (o) {
-    html += `<option value="${o.value}">${o.label}</option>`;
+  const current = selectedValue || select.value;
+  let html = `<option value="">${escapeHtml(firstLabel)}</option>`;
+  options.forEach((o) => {
+    const isSelected = current && String(current) === String(o.value) ? " selected" : "";
+    html += `<option value="${escapeAttr(o.value)}"${isSelected}>${escapeHtml(o.label)}</option>`;
   });
   select.innerHTML = html;
 }
 
-function fillFilters(form) {
+function fillFilters(form, overrides = {}) {
   const locations = [];
   const types = [];
 
-  properties.forEach(function (p) {
+  properties.forEach((p) => {
     if (p.location && !locations.includes(p.location)) locations.push(p.location);
     if (p.type && !types.includes(p.type)) types.push(p.type);
   });
@@ -89,13 +126,17 @@ function fillFilters(form) {
   locations.sort();
   types.sort();
 
-  fillSelect(form.elements.location, "All locations", locations.map(l => ({ value: l, label: l })));
-  fillSelect(form.elements.type, "All types", types.map(t => ({ value: t, label: typeNames[t] || t })));
+  fillSelect(form.elements.location, "All locations", locations.map((l) => ({ value: l, label: l })), overrides.location);
+  fillSelect(form.elements.type, "All types", types.map((t) => ({ value: t, label: typeNames[t] || t })), overrides.type);
   fillSelect(form.elements.status, "Any status", [
     { value: "70", label: "70% or more" },
     { value: "80", label: "80% or more" },
     { value: "90", label: "90% or more" }
-  ]);
+  ], overrides.status);
+
+  if (overrides.sort && form.elements.sort) {
+    form.elements.sort.value = overrides.sort;
+  }
 }
 
 // ---------- 3. HOME PAGE ----------
@@ -106,7 +147,7 @@ function initHomePage() {
   if (heroForm) fillFilters(heroForm);
 
   if (track) {
-    const topSix = [...properties].sort((a, b) => b.completion - a.completion).slice(0, 6);
+    const topSix = [...properties].sort((a, b) => (Number(b.completion) || 0) - (Number(a.completion) || 0)).slice(0, 6);
     track.innerHTML = topSix.map(makeCard).join("");
   }
 }
@@ -120,6 +161,7 @@ if (track) {
 const filterForm = document.getElementById("filters");
 const grid = document.getElementById("property-grid");
 const resultCount = document.getElementById("results-count");
+let urlParamsApplied = false;
 
 function showHomes() {
   if (!filterForm || !grid) return;
@@ -129,18 +171,18 @@ function showHomes() {
   const chosenStatus = filterForm.elements.status.value;
   const chosenSort = filterForm.elements.sort.value;
 
-  const list = properties.filter(p =>
+  const list = properties.filter((p) =>
     (chosenLocation === "" || p.location === chosenLocation) &&
     (chosenType === "" || p.type === chosenType) &&
-    (chosenStatus === "" || p.completion >= Number(chosenStatus))
+    (chosenStatus === "" || (Number(p.completion) || 0) >= Number(chosenStatus))
   );
 
-  if (chosenSort === "price-asc") list.sort((a, b) => a.price - b.price);
-  else if (chosenSort === "price-desc") list.sort((a, b) => b.price - a.price);
-  else list.sort((a, b) => b.completion - a.completion);
+  if (chosenSort === "price-asc") list.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+  else if (chosenSort === "price-desc") list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+  else list.sort((a, b) => (Number(b.completion) || 0) - (Number(a.completion) || 0));
 
   if (resultCount) {
-    resultCount.textContent = list.length === 1 ? "1 home found" : list.length + " homes found";
+    resultCount.textContent = list.length === 1 ? "1 home found" : `${list.length} homes found`;
   }
 
   grid.innerHTML = list.length === 0
@@ -150,21 +192,25 @@ function showHomes() {
 
 function initCatalogPage() {
   if (!filterForm || !grid) return;
-  fillFilters(filterForm);
 
-  const params = new URLSearchParams(window.location.search);
-  ["location", "type", "status", "sort"].forEach(name => {
-    const value = params.get(name);
-    if (value && filterForm.elements[name]) filterForm.elements[name].value = value;
-  });
+  const overrides = {};
+  if (!urlParamsApplied) {
+    const params = new URLSearchParams(window.location.search);
+    ["location", "type", "status", "sort"].forEach((name) => {
+      const value = params.get(name);
+      if (value) overrides[name] = value;
+    });
+    urlParamsApplied = true;
+  }
 
+  fillFilters(filterForm, overrides);
   showHomes();
 }
 
 if (filterForm && grid) {
   filterForm.addEventListener("change", showHomes);
-  filterForm.addEventListener("submit", e => { e.preventDefault(); showHomes(); });
-  grid.addEventListener("click", e => {
+  filterForm.addEventListener("submit", (e) => { e.preventDefault(); showHomes(); });
+  grid.addEventListener("click", (e) => {
     if (e.target.id === "clear-filters") {
       filterForm.reset();
       showHomes();
@@ -183,20 +229,26 @@ async function loadProperties() {
 
     const data = await response.json();
     if (Array.isArray(data.properties) && data.properties.length > 0) {
-      properties = data.properties.map(p => ({
-        id: p.id,
-        name: p.title,
-        location: p.location,
-        type: p.property_type || "apartment",
-        price: Number(p.price),
-        completion: p.completion_percentage,
-        image: p.image_url || defaultImages[p.property_type] || "assets/Images/villa.jpg"
-      }));
+      properties = data.properties.map((p) => {
+        const mediaList = Array.isArray(p.media_urls) && p.media_urls.length > 0
+          ? p.media_urls
+          : (p.image_url ? [p.image_url] : [defaultImages[p.property_type] || "assets/Images/villa.jpg"]);
+        return {
+          id: p.id,
+          name: p.title,
+          location: p.location,
+          type: p.property_type || "apartment",
+          price: Number(p.price) || 0,
+          completion: Number(p.completion_percentage) || 0,
+          image: p.image_url || mediaList[0] || defaultImages[p.property_type] || "assets/Images/villa.jpg",
+          media: mediaList
+        };
+      });
       initHomePage();
       initCatalogPage();
     }
-  } catch (err) {
-    // Offline or server not started: local properties with photos remain active
+  } catch {
+    // Offline or server not started: local fallback properties remain active
   }
 }
 

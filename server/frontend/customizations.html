@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customize Home | HomeStretch</title>
+  <meta name="description" content="Personalize interior finishes and request custom additions before handover.">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/catalog.css">
+  <style>
+    .cust-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(290px, 1fr);
+      gap: 28px;
+      align-items: start;
+      margin-top: 20px;
+    }
+
+    .cust-main-col {
+      display: grid;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .cust-side-col {
+      display: grid;
+      gap: 20px;
+      min-width: 0;
+      position: sticky;
+      top: 86px;
+    }
+
+    .cust-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .cust-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .cust-title {
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-top: 6px;
+    }
+
+    .cust-price-box {
+      text-align: right;
+    }
+
+    .cust-price-main {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .cust-price-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .cust-progress-wrap {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .cust-progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .cust-progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .cust-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .cust-specs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cust-spec-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .cust-spec-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .cust-group {
+      margin-top: 22px;
+    }
+
+    .cust-group-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .cust-options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .cust-option-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px;
+      text-align: left;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s, transform 0.12s;
+    }
+
+    .cust-option-btn:hover {
+      border-color: var(--text);
+      background: var(--surface);
+    }
+
+    .cust-option-btn.is-selected {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .cust-option-swatch {
+      width: 100%;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .cust-option-btn.is-selected .cust-option-swatch {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .cust-option-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+
+    .cust-option-adj {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .cust-note-box {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+    }
+
+    .cust-note-box label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .cust-note-box textarea {
+      width: 100%;
+      min-height: 86px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      resize: vertical;
+    }
+
+    .cust-disclaimer {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-style: italic;
+    }
+
+    .cust-dev-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cust-dev-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--surface-alt);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex: none;
+    }
+
+    .cust-summary-lines {
+      display: grid;
+      gap: 10px;
+      margin: 16px 0;
+      font-size: 0.92rem;
+    }
+
+    .cust-summary-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cust-summary-line span:first-child {
+      color: var(--muted);
+    }
+
+    .cust-summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .cust-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .cust-status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .cust-status.is-error {
+      display: block;
+      background: #fdecea;
+      color: #a12622;
+    }
+
+    .cust-status.is-ok {
+      display: block;
+      background: #e6f4ec;
+      color: #1d6b4f;
+    }
+
+    /* Blurred Slideshow Modal */
+    .media-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 15, 18, 0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .media-lightbox.is-open { display: flex; }
+
+    .media-lightbox-dialog {
+      position: relative;
+      width: min(920px, 94vw);
+      max-height: 90vh;
+      background: #141417;
+      color: #fff;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      padding: 16px;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 12px;
+    }
+
+    .media-lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .media-lightbox-counter {
+      font-size: 0.88rem;
+      color: #d4d4d8;
+      font-weight: 600;
+    }
+
+    .media-lightbox-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .media-lightbox-close:hover { background: rgba(255, 255, 255, 0.18); }
+
+    .media-lightbox-stage {
+      min-height: 220px;
+      max-height: 70vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: var(--radius-sm);
+      background: #0b0b0d;
+    }
+
+    .media-lightbox-stage img,
+    .media-lightbox-stage video {
+      max-width: 100%;
+      max-height: 70vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .media-lightbox-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .media-lightbox-btn {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .media-lightbox-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    @media (max-width: 900px) {
+      .cust-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .cust-side-col {
+        position: static;
+      }
+      .cust-price-box {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .media-lightbox-dialog {
+        width: 96vw;
+        max-height: 92vh;
+        padding: 12px;
+      }
+      .media-lightbox-stage,
+      .media-lightbox-stage img,
+      .media-lightbox-stage video {
+        max-height: 62vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" aria-label="HomeStretch home">
+        <span class="brand-mark">H</span>
+        <span class="brand-name">HomeStretch</span>
+      </a>
+      <nav class="nav-actions" aria-label="Main">
+        <a class="nav-link" href="catalog.html">Browse Homes</a>
+        <a class="nav-link" href="buyer-dashboard.html">My Purchases</a>
+        <a class="nav-link" href="login.html">Sign In</a>
+        <a class="btn btn-dark" href="login.html?role=developer">Post Property</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="section" style="padding-top: 32px;">
+    <div class="container">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center;">
+        <a id="back-to-detail" class="nav-link" href="property-detail.html">&larr; Back to Property Details</a>
+        <span class="badge" style="position: static;">Customization Configurator</span>
+      </div>
+
+      <div class="cust-layout">
+        <div class="cust-main-col">
+          <!-- Media Stage + Gallery -->
+          <section class="cust-card" aria-label="Property media">
+            <div id="cust-media-stage" class="detail-media-stage" style="cursor: zoom-in;" title="Click to view in slideshow modal">
+              <img id="cust-hero-img" src="assets/Images/villa.jpg" alt="Property preview">
+            </div>
+            <div id="cust-media-gallery" class="detail-media-gallery" aria-label="Media thumbnails"></div>
+          </section>
+
+          <!-- Property Overview & Completion -->
+          <section class="cust-card" aria-labelledby="cust-title">
+            <div class="cust-header-top">
+              <div>
+                <p id="cust-location" class="card-loc" style="margin-top: 0;"></p>
+                <h1 id="cust-title" class="cust-title">Loading property…</h1>
+              </div>
+              <div class="cust-price-box">
+                <div id="cust-base-price" class="cust-price-main">KES 0</div>
+                <div class="cust-price-sub">Base property price</div>
+              </div>
+            </div>
+
+            <div class="cust-progress-wrap">
+              <div class="cust-progress-head">
+                <span>Completion Progress</span>
+                <span id="cust-completion-label">0% Complete</span>
+              </div>
+              <div class="cust-progress-track">
+                <div id="cust-progress-fill" class="cust-progress-fill"></div>
+              </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+              <h2 class="section-title" style="font-size: 1.15rem;">About this property</h2>
+              <p id="cust-desc" style="color: var(--muted); margin-top: 6px;">
+                Near-completion verified project. Personalize finishes and request custom additions before final handover.
+              </p>
+            </div>
+
+            <div class="cust-specs">
+              <div>
+                <div class="cust-spec-label">Property Type</div>
+                <div id="cust-type" class="cust-spec-val">—</div>
+              </div>
+              <div>
+                <div class="cust-spec-label">Status</div>
+                <div id="cust-status" class="cust-spec-val">Available</div>
+              </div>
+              <div>
+                <div class="cust-spec-label">Selected Options</div>
+                <div id="cust-selected-count" class="cust-spec-val">0 chosen</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Customizations & Additions Form -->
+          <section class="cust-card" aria-labelledby="configurator-heading">
+            <h2 id="configurator-heading" class="section-title" style="font-size: 1.25rem;">Customization Configurator</h2>
+            <p class="section-sub" style="margin-bottom: 12px;">Personalize your interior finishes and additions before construction completes.</p>
+
+            <form id="customization-form">
+              <div id="customization-groups">
+                <p class="dash-muted">Loading customization options…</p>
+              </div>
+
+              <div class="cust-note-box">
+                <label for="custom-additions-note">Additional Changes or Custom Requests (Optional)</label>
+                <textarea
+                  id="custom-additions-note"
+                  placeholder="Describe any extra room changes, cabinetry upgrades, lighting, or additions you would like to discuss with the developer…"
+                ></textarea>
+              </div>
+
+              <p class="cust-disclaimer">
+                *Selections saved here are linked to your buyer account and reflected in your purchase &amp; handover records.
+              </p>
+
+              <div id="cust-feedback" class="cust-status" role="alert"></div>
+            </form>
+          </section>
+        </div>
+
+        <!-- Right Summary & Action Panel -->
+        <aside class="cust-side-col" aria-label="Customization summary and actions">
+          <div class="cust-card">
+            <div class="cust-dev-row">
+              <div id="dev-avatar" class="cust-dev-avatar">HS</div>
+              <div>
+                <strong id="dev-name" style="display: block; font-size: 0.98rem;">Verified Developer</strong>
+                <span id="dev-meta" class="dash-muted" style="font-size: 0.82rem;">HomeStretch Partner</span>
+              </div>
+            </div>
+
+            <div class="cust-summary-lines">
+              <div class="cust-summary-line">
+                <span>Base price</span>
+                <strong id="summary-base">KES 0</strong>
+              </div>
+              <div class="cust-summary-line">
+                <span>Finish adjustments</span>
+                <strong id="summary-adjustments">KES 0</strong>
+              </div>
+              <div id="summary-chosen-list" class="dash-chips"></div>
+            </div>
+
+            <div class="cust-summary-total">
+              <span>Estimated Total</span>
+              <span id="summary-total">KES 0</span>
+            </div>
+
+            <div class="cust-actions">
+              <button type="submit" form="customization-form" id="save-selections-btn" class="btn btn-dark">
+                Save Customizations
+              </button>
+              <a id="proceed-reserve-link" href="property-detail.html" class="btn btn-outline">
+                Proceed to Reservation
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Slideshow Modal with Blurred Backdrop -->
+  <div id="media-lightbox" class="media-lightbox" role="dialog" aria-modal="true" aria-label="Property media slideshow">
+    <div class="media-lightbox-dialog">
+      <div class="media-lightbox-top">
+        <span id="lightbox-counter" class="media-lightbox-counter">1 / 1</span>
+        <button type="button" id="lightbox-close" class="media-lightbox-close" aria-label="Close slideshow">&times;</button>
+      </div>
+      <div id="lightbox-stage" class="media-lightbox-stage"></div>
+      <div class="media-lightbox-controls">
+        <button type="button" id="lightbox-prev" class="media-lightbox-btn">&larr; Previous</button>
+        <button type="button" id="lightbox-next" class="media-lightbox-btn">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">H</span>
+        <span>HomeStretch</span>
+      </a>
+      <ul class="footer-links">
+        <li><a href="catalog.html">Catalog</a></li>
+        <li><a href="buyer-dashboard.html">Buyer Dashboard</a></li>
+        <li><a href="login.html">Sign In</a></li>
+      </ul>
+      <p class="footer-copy">&copy; 2026 HomeStretch Real Estate. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabaseClient.js"></script>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const propId = params.get("id") || "1";
+
+    const fallbackStarterOptions = [
+      { id: "floor-porcelain", category: "Floor Tiles", name: "Porcelain Tiles", price_adjustment: 0 },
+      { id: "floor-marble", category: "Floor Tiles", name: "Italian Marble", price_adjustment: 250000 },
+      { id: "floor-oak", category: "Floor Tiles", name: "Smoked Oak", price_adjustment: 180000 },
+      { id: "paint-bone", category: "Wall Paint", name: "Bone White", price_adjustment: 0 },
+      { id: "paint-grey", category: "Wall Paint", name: "Warm Soft Grey", price_adjustment: 65000 },
+      { id: "paint-sage", category: "Wall Paint", name: "Muted Sage", price_adjustment: 85000 }
+    ];
+
+    let basePrice = 0;
+    let availableOptions = [];
+    let selectedOptionIds = new Set();
+    let mediaItems = [];
+    let mediaIndex = 0;
+    let propertyTitle = "Property";
+
+    const formatKES = (amount) => "KES " + Number(amount || 0).toLocaleString("en-KE");
+
+    function isVideoUrl(url) {
+      return typeof url === "string" && /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url.trim());
+    }
+
+    function normalizeMedia(prop) {
+      const list = [];
+      if (Array.isArray(prop.media_urls)) list.push(...prop.media_urls);
+      if (Array.isArray(prop.media)) list.push(...prop.media);
+      if (prop.image_url) list.push(prop.image_url);
+      if (prop.image) list.push(prop.image);
+      const clean = [...new Set(list.map((u) => (typeof u === "string" ? u.trim() : "")).filter(Boolean))];
+      return clean.length ? clean : ["assets/Images/villa.jpg"];
+    }
+
+    function makeMediaNode(url, altText, mode = "thumb") {
+      if (isVideoUrl(url)) {
+        const video = document.createElement("video");
+        video.src = url;
+        video.controls = mode === "modal" || mode === "stage";
+        video.muted = mode === "thumb";
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.setAttribute("aria-label", altText);
+        return video;
+      }
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = altText;
+      if (mode === "thumb") img.loading = "lazy";
+      return img;
+    }
+
+    function setActiveThumb(idx) {
+      document.querySelectorAll("#cust-media-gallery .detail-media-thumb").forEach((btn, i) => {
+        const active = i === idx;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    function setMainMedia(idx = 0) {
+      if (!mediaItems.length) return;
+      mediaIndex = ((idx % mediaItems.length) + mediaItems.length) % mediaItems.length;
+      const stage = document.getElementById("cust-media-stage");
+      stage.replaceChildren(makeMediaNode(mediaItems[mediaIndex], propertyTitle, "stage"));
+      setActiveThumb(mediaIndex);
+    }
+
+    function renderModalSlide(idx) {
+      if (!mediaItems.length) return;
+      mediaIndex = ((idx % mediaItems.length) + mediaItems.length) % mediaItems.length;
+      const stage = document.getElementById("lightbox-stage");
+      stage.replaceChildren(makeMediaNode(mediaItems[mediaIndex], `${propertyTitle} (${mediaIndex + 1})`, "modal"));
+      document.getElementById("lightbox-counter").textContent = `${mediaIndex + 1} / ${mediaItems.length}`;
+      setActiveThumb(mediaIndex);
+    }
+
+    function openModal(idx = mediaIndex) {
+      if (!mediaItems.length) return;
+      renderModalSlide(idx);
+      document.getElementById("media-lightbox").classList.add("is-open");
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("media-lightbox");
+      modal.classList.remove("is-open");
+      const vid = modal.querySelector("video");
+      if (vid) vid.pause();
+    }
+
+    function showFeedback(text, type = "error") {
+      const box = document.getElementById("cust-feedback");
+      box.textContent = text;
+      box.className = text ? `cust-status is-${type}` : "cust-status";
+    }
+
+    function updateSummary() {
+      const chosen = availableOptions.filter((opt) => selectedOptionIds.has(String(opt.id)));
+      const adjustmentTotal = chosen.reduce((sum, opt) => sum + (Number(opt.price_adjustment) || 0), 0);
+      const estimatedTotal = basePrice + adjustmentTotal;
+
+      document.getElementById("cust-selected-count").textContent =
+        `${chosen.length} option${chosen.length === 1 ? "" : "s"} chosen`;
+      document.getElementById("summary-base").textContent = formatKES(basePrice);
+      document.getElementById("summary-adjustments").textContent =
+        adjustmentTotal >= 0 ? `+${formatKES(adjustmentTotal)}` : `-${formatKES(Math.abs(adjustmentTotal))}`;
+      document.getElementById("summary-total").textContent = formatKES(estimatedTotal);
+
+      const chipBox = document.getElementById("summary-chosen-list");
+      chipBox.replaceChildren();
+      chosen.forEach((opt) => {
+        const chip = document.createElement("span");
+        chip.className = "dash-chip";
+        const adj = Number(opt.price_adjustment) ? ` (${Number(opt.price_adjustment) > 0 ? "+" : ""}${formatKES(opt.price_adjustment)})` : "";
+        chip.textContent = `${opt.category}: ${opt.name}${adj}`;
+        chipBox.appendChild(chip);
+      });
+    }
+
+    function toggleOption(opt) {
+      const idStr = String(opt.id);
+      if (selectedOptionIds.has(idStr)) {
+        selectedOptionIds.delete(idStr);
+      } else {
+        // One selection per category when categories exist
+        if (opt.category) {
+          availableOptions
+            .filter((item) => item.category === opt.category && String(item.id) !== idStr)
+            .forEach((item) => selectedOptionIds.delete(String(item.id)));
+        }
+        selectedOptionIds.add(idStr);
+      }
+
+      document.querySelectorAll(".cust-option-btn").forEach((btn) => {
+        const isSel = selectedOptionIds.has(btn.dataset.optionId);
+        btn.classList.toggle("is-selected", isSel);
+        btn.setAttribute("aria-pressed", String(isSel));
+      });
+
+      updateSummary();
+    }
+
+    function renderOptions(options) {
+      availableOptions = Array.isArray(options) && options.length ? options : fallbackStarterOptions;
+      const container = document.getElementById("customization-groups");
+      container.replaceChildren();
+
+      const grouped = new Map();
+      availableOptions.forEach((opt) => {
+        const cat = opt.category || "Finishes & Additions";
+        if (!grouped.has(cat)) grouped.set(cat, []);
+        grouped.get(cat).push(opt);
+      });
+
+      grouped.forEach((items, categoryName) => {
+        const groupEl = document.createElement("div");
+        groupEl.className = "cust-group";
+
+        const heading = document.createElement("div");
+        heading.className = "cust-group-title";
+        heading.textContent = `Select ${categoryName}`;
+        groupEl.appendChild(heading);
+
+        const gridEl = document.createElement("div");
+        gridEl.className = "cust-options-grid";
+
+        items.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cust-option-btn";
+          btn.dataset.optionId = String(opt.id);
+          btn.setAttribute("aria-pressed", "false");
+
+          const swatch = document.createElement("div");
+          swatch.className = "cust-option-swatch";
+          swatch.textContent = categoryName.slice(0, 12);
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "cust-option-name";
+          nameEl.textContent = opt.name;
+
+          const adjNum = Number(opt.price_adjustment) || 0;
+          const adjEl = document.createElement("div");
+          adjEl.className = "cust-option-adj";
+          adjEl.textContent = adjNum === 0
+            ? "Included (Standard)"
+            : `${adjNum > 0 ? "+" : ""}${formatKES(adjNum)}`;
+
+          btn.append(swatch, nameEl, adjEl);
+          btn.addEventListener("click", () => toggleOption(opt));
+          gridEl.appendChild(btn);
+        });
+
+        groupEl.appendChild(gridEl);
+        container.appendChild(groupEl);
+      });
+
+      updateSummary();
+    }
+
+    function renderPropertyDetails(prop) {
+      const resolvedId = prop.id ?? propId;
+      propertyTitle = prop.title || prop.name || "Property";
+      basePrice = Number(prop.price) || 0;
+      const completion = Math.max(0, Math.min(100, Number(prop.completion_percentage ?? prop.completion ?? 0)));
+
+      document.title = `${propertyTitle} | Customize HomeStretch`;
+      document.getElementById("cust-title").textContent = propertyTitle;
+      document.getElementById("cust-location").textContent = prop.location || "";
+      document.getElementById("cust-base-price").textContent = formatKES(basePrice);
+      document.getElementById("cust-completion-label").textContent = `${completion}% Complete`;
+      document.getElementById("cust-progress-fill").style.width = `${completion}%`;
+      if (prop.description) document.getElementById("cust-desc").textContent = prop.description;
+      document.getElementById("cust-type").textContent = String(prop.property_type || prop.type || "Home")
+        .replace(/_/g, " ")
+        .replace(/^\w/, (c) => c.toUpperCase());
+      document.getElementById("cust-status").textContent = String(prop.status || "Available")
+        .replace(/_/g, " ")
+        .replace(/^\w/, (c) => c.toUpperCase());
+
+      const devProfile = prop.profiles || {};
+      const devName = devProfile.full_name || "Verified Developer";
+      document.getElementById("dev-name").textContent = devName;
+      document.getElementById("dev-meta").textContent =
+        devProfile.verification_status === "verified" ? "Verified Developer • HomeStretch" : "HomeStretch Partner";
+      document.getElementById("dev-avatar").textContent = devName
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0]?.toUpperCase() || "")
+        .join("") || "HS";
+
+      document.getElementById("back-to-detail").href =
+        `property-detail.html?id=${encodeURIComponent(String(resolvedId))}`;
+      document.getElementById("proceed-reserve-link").href =
+        `property-detail.html?id=${encodeURIComponent(String(resolvedId))}`;
+
+      mediaItems = normalizeMedia(prop);
+      const gallery = document.getElementById("cust-media-gallery");
+      gallery.replaceChildren();
+
+      if (mediaItems.length > 1) {
+        mediaItems.forEach((url, idx) => {
+          const thumb = document.createElement("button");
+          thumb.type = "button";
+          thumb.className = "detail-media-thumb";
+          thumb.setAttribute("aria-label", `Open media ${idx + 1} in slideshow`);
+          thumb.setAttribute("aria-pressed", String(idx === 0));
+          thumb.appendChild(makeMediaNode(url, `${propertyTitle} media ${idx + 1}`, "thumb"));
+          thumb.addEventListener("click", () => {
+            setMainMedia(idx);
+            openModal(idx);
+          });
+          gallery.appendChild(thumb);
+        });
+      }
+
+      setMainMedia(0);
+      renderOptions(prop.customization_options);
+      updateSummary();
+    }
+
+    async function getAccessToken() {
+      const client = window.supabaseClient || globalThis.supabaseClient;
+      if (!client?.auth) return null;
+      const { data } = await client.auth.getSession();
+      return data?.session?.access_token || null;
+    }
+
+    async function loadPropertyAndOptions() {
+      renderPropertyDetails({
+        id: propId,
+        title: "Near-Completion Property",
+        location: "Nairobi & Environs",
+        price: 12000000,
+        completion_percentage: 80,
+        property_type: "apartment",
+        customization_options: fallbackStarterOptions
+      });
+
+      try {
+        const res = await fetch(`/api/properties/${encodeURIComponent(propId)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const prop = data.property || data;
+        if (prop) {
+          renderPropertyDetails(prop);
+        }
+      } catch {
+        // Fallback preview remains active if offline
+      }
+    }
+
+    document.getElementById("cust-media-stage")?.addEventListener("click", (e) => {
+      if (e.target.tagName === "VIDEO") return;
+      openModal(mediaIndex);
+    });
+    document.getElementById("lightbox-close")?.addEventListener("click", closeModal);
+    document.getElementById("lightbox-prev")?.addEventListener("click", () => renderModalSlide(mediaIndex - 1));
+    document.getElementById("lightbox-next")?.addEventListener("click", () => renderModalSlide(mediaIndex + 1));
+    document.getElementById("media-lightbox")?.addEventListener("click", (e) => {
+      if (e.target.id === "media-lightbox") closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      const open = document.getElementById("media-lightbox")?.classList.contains("is-open");
+      if (!open) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowLeft") renderModalSlide(mediaIndex - 1);
+      if (e.key === "ArrowRight") renderModalSlide(mediaIndex + 1);
+    });
+
+    document.getElementById("customization-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showFeedback("");
+
+      const token = await getAccessToken();
+      if (!token) {
+        window.location.href = `login.html?redirect=${encodeURIComponent(`customizations.html?id=${propId}`)}`;
+        return;
+      }
+
+      // Filter to real database IDs if options came from API
+      const chosenIds = [...selectedOptionIds];
+      const customNote = document.getElementById("custom-additions-note").value.trim();
+
+      const btn = document.getElementById("save-selections-btn");
+      btn.disabled = true;
+
+      try {
+        const res = await fetch("/api/selections", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            property_id: propId,
+            option_ids: chosenIds,
+            custom_notes: customNote || undefined
+          })
+        });
+
+        if (res.status === 401) {
+          window.location.href = `login.html?redirect=${encodeURIComponent(`customizations.html?id=${propId}`)}`;
+          return;
+        }
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showFeedback(data.error || data.message || "Could not save customizations.", "error");
+          return;
+        }
+
+        showFeedback(data.message || "Customizations saved to your account!", "ok");
+      } catch {
+        showFeedback("Network error while saving customizations. Please try again.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loadPropertyAndOptions();
+  </script>
+</body>
+</html>

@@ -1,10 +1,10 @@
 // dashboard.js - state manager for the Buyer and Developer dashboards.
-// User data (titles, names, descriptions) is only ever inserted with textContent, never as HTML,
-// so it cannot inject markup into the page. The only innerHTML below is the fixed icon paths.
 import { api } from './api.js';
 import { requireAuth, signOut } from './auth.js';
 
-// ---------- Helpers ----------
+const BUCKET_NAME = 'property_image';
+const MAX_MEDIA_BYTES = 30 * 1024 * 1024; // 30 MB bucket limit
+
 const $ = (id) => document.getElementById(id);
 
 function el(tag, { className, text, attrs } = {}, children = []) {
@@ -36,10 +36,56 @@ function icon(name) {
 
 const formatKES = (n) => 'KES ' + Number(n || 0).toLocaleString('en-KE');
 const prettify = (s) => String(s || '').replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
-const isWebUrl = (u) => /^https?:\/\//i.test(u || '');
+const isMediaUrl = (u) => /^(https?:\/\/|\/)/i.test(String(u || '').trim());
+const isVideoMediaUrl = (u) => /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(String(u || '').trim());
 const clampPercent = (n) => Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
 const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-KE', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
 const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+
+function sanitizeFileName(name) {
+  return String(name || 'media')
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, '-')
+    .replace(/-+/g, '-');
+}
+
+// Uploads an image or video file to Supabase Storage bucket `property_image` and returns its public URL
+async function uploadPropertyMedia(file, userId) {
+  if (!file) return null;
+
+  const isImage = file.type.startsWith('image/');
+  const isVideo = file.type.startsWith('video/');
+  if (!isImage && !isVideo) {
+    throw new Error('Please choose a valid image or video file.');
+  }
+  if (file.size > MAX_MEDIA_BYTES) {
+    throw new Error('File must be 30 MB or smaller.');
+  }
+
+  const client = window.supabaseClient || globalThis.supabaseClient;
+  if (!client?.storage) {
+    throw new Error('Storage client is not initialized.');
+  }
+
+  const filePath = `${userId || 'user'}/${Date.now()}-${sanitizeFileName(file.name)}`;
+  const { error: uploadError } = await client.storage
+    .from(BUCKET_NAME)
+    .upload(filePath, file, {
+      cacheControl: '3600',
+      upsert: false,
+      contentType: file.type,
+    });
+
+  if (uploadError) {
+    throw new Error(`Upload failed: ${uploadError.message}`);
+  }
+
+  const { data } = client.storage.from(BUCKET_NAME).getPublicUrl(filePath);
+  if (!data?.publicUrl) {
+    throw new Error('Could not resolve public URL from storage bucket.');
+  }
+  return data.publicUrl;
+}
 
 function setState(box, kind, message) {
   box.replaceChildren(el('div', { className: `dash-state${kind === 'error' ? ' is-error' : ''}`, text: message }));
@@ -51,7 +97,6 @@ function progressBar(percent) {
   return el('div', { className: 'dash-bar', attrs: { role: 'progressbar', 'aria-valuenow': percent, 'aria-valuemin': 0, 'aria-valuemax': 100 } }, [bar]);
 }
 
-// Checks the login/role, then fills the sidebar user box and the date in the top bar
 async function startPage(role) {
   const user = await requireAuth(role);
   if (!user) return null;
@@ -80,7 +125,6 @@ function purchaseSteps(p) {
     { title: 'Handover', done: false, key: true,
       note: percent >= 100 ? 'Ready soon' : 'Pending' },
   ];
-  // A step only counts as done if every step before it is done
   let allBefore = true;
   base.forEach((s) => { s.done = allBefore && s.done; allBefore = s.done; });
   const activeIndex = base.findIndex((s) => !s.done);
@@ -127,7 +171,6 @@ function docTile(iconName, title, label) {
   ]);
 }
 
-// There is no documents table yet, so this shows what the backend does know: M-Pesa receipts and saved finishes.
 function renderDocuments(purchases) {
   const box = $('documents');
   const tiles = [];
@@ -164,17 +207,18 @@ async function initBuyerDashboard() {
 }
 
 // ---------- Developer dashboard ----------
-const PROPERTY_TYPES = ['villa', 'apartment', 'townhouse', 'loft', 'maisonette', 'bungalow']; // same list as propertyController
+const PROPERTY_TYPES = ['villa', 'apartment', 'townhouse', 'loft', 'maisonette', 'bungalow'];
 const LISTING_STATUS = {
   available: { label: 'Available', cls: 'is-good' },
   pending: { label: 'Payment pending', cls: 'is-wait' },
   sold: { label: 'Sold', cls: '' },
 };
 
+let currentUser = null;
 let listings = [];
 let requests = [];
 let filterText = '';
-let editingId = null; // null = adding a new listing
+let editingId = null;
 
 function notify(text) {
   const box = $('notice');
@@ -223,8 +267,14 @@ function renderListings() {
     const editable = l.status === 'available';
     const percent = clampPercent(l.completion_percentage);
 
-    const img = el('div', { className: 'dash-prop-img' });
-    if (isWebUrl(l.image_url)) img.appendChild(el('img', { attrs: { src: l.image_url, alt: '', loading: 'lazy' } }));
+    const mediaBox = el('div', { className: 'dash-prop-img' });
+    if (isMediaUrl(l.image_url)) {
+      if (isVideoMediaUrl(l.image_url)) {
+        mediaBox.appendChild(el('video', { attrs: { src: l.image_url, muted: '', playsinline: '', preload: 'metadata' } }));
+      } else {
+        mediaBox.appendChild(el('img', { attrs: { src: l.image_url, alt: l.title || '', loading: 'lazy' } }));
+      }
+    }
 
     const pencil = el('button', { attrs: { type: 'button', 'aria-label': 'Edit completion' } }, [icon('pencil')]);
     const completeCell = el('td', {}, [el('div', { className: 'dash-complete' }, [
@@ -244,7 +294,7 @@ function renderListings() {
     delBtn.addEventListener('click', () => removeListing(l, delBtn));
 
     return el('tr', {}, [
-      el('td', {}, [el('div', { className: 'dash-prop' }, [img, el('div', {}, [el('strong', { text: l.title }), el('span', { className: 'dash-muted', text: l.location || '' })])])]),
+      el('td', {}, [el('div', { className: 'dash-prop' }, [mediaBox, el('div', {}, [el('strong', { text: l.title }), el('span', { className: 'dash-muted', text: l.location || '' })])])]),
       el('td', {}, [el('span', { className: `dash-pill ${status.cls}`, text: status.label })]),
       completeCell,
       el('td', { text: formatKES(l.price) }),
@@ -281,7 +331,6 @@ function renderAll() {
   renderListings();
 }
 
-// Quick edit of the completion percentage straight in the table
 function editCompletion(cell, listing) {
   const input = el('input', { attrs: { type: 'number', min: 0, max: 100, step: 1, 'aria-label': 'Completion percentage' } });
   input.value = clampPercent(listing.completion_percentage);
@@ -341,8 +390,8 @@ function openListingForm(listing = null) {
   $('f-price').value = listing?.price ?? '';
   $('f-completion').value = listing?.completion_percentage ?? 0;
   $('f-image').value = listing?.image_url || '';
+  if ($('f-image-file')) $('f-image-file').value = '';
   $('f-desc').value = listing?.description || '';
-  // Customization options can only be set when a listing is first posted
   $('options-wrap').classList.toggle('is-hidden', Boolean(listing));
   $('options-list').replaceChildren();
   if (!listing) addOptionRow();
@@ -350,23 +399,35 @@ function openListingForm(listing = null) {
   $('listing-dialog').showModal();
 }
 
-function readForm() {
+async function readForm() {
+  const file = $('f-image-file')?.files?.[0] || null;
+  let mediaUrl = $('f-image').value.trim();
+
   const payload = {
     title: $('f-title').value.trim(),
     location: $('f-location').value.trim(),
     property_type: $('f-type').value,
     price: Number($('f-price').value),
     completion_percentage: Number($('f-completion').value),
-    image_url: $('f-image').value.trim(),
+    image_url: mediaUrl,
     description: $('f-desc').value.trim(),
   };
+
   if (!payload.title) return { error: 'Please enter a title.' };
   if (!payload.location) return { error: 'Please enter a location.' };
   if (!Number.isFinite(payload.price) || payload.price <= 0) return { error: 'Enter a price greater than 0.' };
   if (!Number.isInteger(payload.completion_percentage) || payload.completion_percentage < 0 || payload.completion_percentage > 100) {
     return { error: 'Completion must be a whole number from 0 to 100.' };
   }
-  if (payload.image_url && !isWebUrl(payload.image_url)) return { error: 'The image link must start with http:// or https://' };
+
+  if (file) {
+    mediaUrl = await uploadPropertyMedia(file, currentUser?.id);
+    payload.image_url = mediaUrl;
+    payload.media_urls = [mediaUrl];
+  } else if (mediaUrl) {
+    if (!isMediaUrl(mediaUrl)) return { error: 'Media URL must start with http://, https://, or /' };
+    payload.media_urls = [mediaUrl];
+  }
 
   if (editingId === null) {
     payload.options = [...$('options-list').children].map((row) => {
@@ -379,13 +440,16 @@ function readForm() {
 
 async function saveListing(e) {
   e.preventDefault();
-  const { payload, error } = readForm();
-  if (error) return showFormError(error);
-
   const saveBtn = $('f-save');
   saveBtn.disabled = true;
   showFormError('');
+
   try {
+    const { payload, error } = await readForm();
+    if (error) {
+      showFormError(error);
+      return;
+    }
     if (editingId === null) {
       const created = await api.createListing(payload);
       listings.unshift(created);
@@ -403,7 +467,6 @@ async function saveListing(e) {
 }
 
 async function removeListing(listing, button) {
-  // The artifact viewer blocks confirm(), so confirming is a second click on the same button.
   if (button.dataset.armed !== '1') {
     button.dataset.armed = '1';
     button.className = 'btn btn-danger btn-sm';
@@ -422,7 +485,8 @@ async function removeListing(listing, button) {
 }
 
 async function initDeveloperDashboard() {
-  if (!(await startPage('developer'))) return;
+  currentUser = await startPage('developer');
+  if (!currentUser) return;
 
   $('f-type').replaceChildren(...PROPERTY_TYPES.map((t) => el('option', { text: prettify(t), attrs: { value: t } })));
   $('add-listing').addEventListener('click', () => openListingForm());
@@ -434,7 +498,6 @@ async function initDeveloperDashboard() {
   setState($('listings'), 'loading', 'Loading your listings…');
   setState($('requests'), 'loading', 'Loading client selections…');
 
-  // Load both independently so one failing doesn't blank the page
   const [mine, received] = await Promise.allSettled([api.getMyListings(), api.getClientSelections()]);
 
   if (mine.status === 'fulfilled') {
@@ -453,7 +516,6 @@ async function initDeveloperDashboard() {
   }
 }
 
-// ---------- Page router ----------
 const page = document.body.dataset.page;
 if (page === 'buyer') initBuyerDashboard();
 if (page === 'developer') initDeveloperDashboard();

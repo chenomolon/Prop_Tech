@@ -3,7 +3,7 @@ const supabase = require('../config/supabase');
 // Same list as propertyController.js
 const ALLOWED_PROPERTY_TYPES = ['villa', 'apartment', 'townhouse', 'loft', 'maisonette', 'bungalow'];
 
-const isVideoUrl = (url) => typeof url === 'string' && /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
+//const isVideoUrl = (url) => typeof url === 'string' && /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
 
 // Loads a property and checks the logged-in developer owns it.
 // Returns the property, or sends the error response and returns null.
@@ -59,7 +59,7 @@ const updateProperty = async (req, res) => {
         const property = await loadOwnedProperty(req, res);
         if (!property) return;
 
-        const { title, description, price, completion_percentage, location, property_type, image_url } = req.body;
+        const { title, description, price, completion_percentage, location, property_type, image_url, media_urls } = req.body;
         const updates = {};
 
         if (title !== undefined) {
@@ -96,6 +96,11 @@ const updateProperty = async (req, res) => {
             const url = typeof image_url === 'string' ? image_url.trim() : '';
             if (isVideoUrl(url)) return res.status(400).json({ error: 'image_url cannot be a video file.' });
             updates.image_url = url;
+        }
+        if (media_urls !== undefined) {
+            updates.media_urls = Array.isArray(media_urls)
+            ? media_urls.filter(u => typeof u === 'string' && u.trim().length > 0).map(u => u.trim())
+            : [];
         }
 
         if (Object.keys(updates).length === 0) {
@@ -168,6 +173,7 @@ const getMyPurchases = async (req, res) => {
                     payment_status: tx.payment_status,
                     amount_paid: 0,
                     receipt_number: null,
+                    booked_at: tx.created_at || null,
                     customizations: [],
                     _latest: tx.created_at || '',
                 });
@@ -176,13 +182,17 @@ const getMyPurchases = async (req, res) => {
             if (tx.payment_status === 'completed') {
                 entry.amount_paid += Number(tx.amount) || 0;
                 entry.receipt_number = tx.receipt_number || entry.receipt_number;
+                if (tx.created_at) entry.booked_at = tx.created_at;
             }
             // Show the most important status: completed beats pending beats failed
             const rank = { completed: 3, pending: 2, failed: 1 };
             if ((rank[tx.payment_status] || 0) > (rank[entry.payment_status] || 0)) {
                 entry.payment_status = tx.payment_status;
             }
-            if ((tx.created_at || '') > entry._latest) entry._latest = tx.created_at;
+            if ((tx.created_at || '') > entry._latest) {
+                entry._latest = tx.created_at;
+                if (!entry.booked_at && tx.created_at) entry.booked_at = tx.created_at;
+            }
         }
 
         for (const sel of selections || []) {
