@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HomeStretch | Contact Us</title>
+  <link rel="stylesheet" href="assets/css/global.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">H</span>
+        <span class="brand-name">HomeStretch</span>
+      </a>
+      <nav class="nav-actions">
+        <a class="nav-link" href="catalog.html">Catalog</a>
+        <a class="nav-link" href="login.html">Sign In</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <h1 class="section-title">Contact Us</h1>
+      <p class="section-sub">Reach out to our team for property inquiries, developer onboarding, or site visits.</p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px;">
+        <div class="feature" style="display: flex; flex-direction: column; gap: 16px;">
+          <h3>Office &amp; Direct Contacts</h3>
+          <p><strong>Office Location:</strong><br>3rd Floor, Prism Tower, Upper Hill, Nairobi</p>
+          <p><strong>Email:</strong><br><a href="mailto:hello@homestretch.co.ke">hello@homestretch.co.ke</a></p>
+          <p><strong>Phone:</strong><br><a href="tel:+254700123456">+254 700 123 456</a></p>
+          <p><strong>Working Hours:</strong><br>Mon – Fri: 8:30 AM – 5:30 PM</p>
+
+          <div style="display: flex; gap: 12px; margin-top: 8px;">
+            <a class="btn btn-outline" href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a>
+            <a class="btn btn-outline" href="https://www.instagram.com" target="_blank" rel="noopener">Instagram</a>
+          </div>
+        </div>
+
+        <div class="feature">
+          <h3 style="margin-bottom: 14px;">Send a Message</h3>
+          <form id="contact-form" style="display: flex; flex-direction: column; gap: 12px;">
+            <input type="text" placeholder="Your Name" required style="padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);">
+            <input type="email" placeholder="Your Email" required style="padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);">
+            <textarea rows="4" placeholder="How can we help you?" required style="padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);"></textarea>
+            <button type="submit" class="btn btn-dark">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">H</span>
+        <span>HomeStretch</span>
+      </a>
+      <ul class="footer-links">
+        <li><a href="catalog.html">Browse Properties</a></li>
+        <li><a href="contact.html">Contact Us</a></li>
+      </ul>
+      <p class="footer-copy">&copy; 2026 HomeStretch Real Estate. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("contact-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      alert("Thanks for reaching out! Our team will get back to you shortly.");
+      this.reset();
+    });
+  </script>
+</body>
+</html>
