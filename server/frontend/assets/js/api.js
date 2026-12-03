@@ -63,7 +63,7 @@ export const api = {
 
   // Developer dashboard
   getClientSelections: async () => USE_MOCK ? (await wait(), structuredClone(mock.requests))
-    : (await request('/customizations/received')).requests,
+  : ((await request('/customizations/received')).requests || []),
   getMyListings: async () => USE_MOCK ? (await wait(), structuredClone(mock.listings))
     : (await request('/properties/mine')).properties,
   createListing: async (listing) => USE_MOCK ? (await wait(), { ...listing, id: `p${Date.now()}`, status: 'available' })

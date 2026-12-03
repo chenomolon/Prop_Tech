@@ -632,6 +632,9 @@
       { id: "paint-sage", category: "Wall Paint", name: "Muted Sage", price_adjustment: 85000 }
     ];
 
+    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const isUuid = (val) => typeof val === "string" && UUID_REGEX.test(val.trim());
+
     let basePrice = 0;
     let availableOptions = [];
     let selectedOptionIds = new Set();
@@ -764,7 +767,11 @@
     }
 
     function renderOptions(options) {
-      availableOptions = Array.isArray(options) && options.length ? options : fallbackStarterOptions;
+      const hasDbOptions = Array.isArray(options) && options.length > 0;
+      availableOptions = hasDbOptions
+      ? options
+      : fallbackStarterOptions.map((o) => ({ ...o, isFallback: true }));
+
       const container = document.getElementById("customization-groups");
       container.replaceChildren();
 
@@ -941,15 +948,34 @@
         return;
       }
 
-      // Filter to real database IDs if options came from API
-      const chosenIds = [...selectedOptionIds];
-      const customNote = document.getElementById("custom-additions-note").value.trim();
+      const chosenOptions = availableOptions.filter((opt) => selectedOptionIds.has(String(opt.id)));
+
+      // Only real UUID option IDs go into option_ids (for buyer_selections.option_id UUID column)
+      const realOptionIds = chosenOptions
+        .filter((opt) => !opt.isFallback && isUuid(String(opt.id)))
+        .map((opt) => String(opt.id));
+
+      // Any starter/fallback finish choices become readable notes if no DB UUIDs were selected
+      const fallbackLabels = chosenOptions
+        .filter((opt) => opt.isFallback || !isUuid(String(opt.id)))
+        .map((opt) => `${opt.category}: ${opt.name}`);
+
+      const typedNote = document.getElementById("custom-additions-note").value.trim();
+      const combinedNotes = [
+        fallbackLabels.length ? `Selected finishes: ${fallbackLabels.join(", ")}` : "",
+        typedNote
+      ].filter(Boolean).join(" | ");
+
+      if (realOptionIds.length === 0 && !combinedNotes) {
+        showFeedback("Please choose an option or enter custom changes/additions first.", "error");
+        return;
+      }
 
       const btn = document.getElementById("save-selections-btn");
       btn.disabled = true;
 
       try {
-        const res = await fetch("/api/selections", {
+        const res = await fetch("/api/customizations", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -957,8 +983,8 @@
           },
           body: JSON.stringify({
             property_id: propId,
-            option_ids: chosenIds,
-            custom_notes: customNote || undefined
+            option_ids: realOptionIds,
+            custom_notes: combinedNotes || undefined
           })
         });
 
@@ -974,8 +1000,9 @@
         }
 
         showFeedback(data.message || "Customizations saved to your account!", "ok");
-      } catch {
-        showFeedback("Network error while saving customizations. Please try again.", "error");
+      } catch (err) {
+        console.error("Save customizations error:", err);
+        showFeedback(err?.message || "Network error while saving customizations. Please try again.", "error");
       } finally {
         btn.disabled = false;
       }
