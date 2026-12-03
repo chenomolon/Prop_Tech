@@ -189,6 +189,38 @@
     </div>
   </div>
 
+  <!-- M-Pesa Reservation Modal -->
+  <div id="mpesa-modal" class="media-lightbox" role="dialog" aria-modal="true" aria-labelledby="mpesa-modal-title">
+    <div class="media-lightbox-dialog" style="width: min(440px, 94vw); background: #fff; color: var(--text); grid-template-rows: auto auto;">
+      <div class="media-lightbox-top">
+        <div>
+          <h2 id="mpesa-modal-title" style="font-size: 1.15rem; font-weight: 700;">M-Pesa Reservation</h2>
+          <p id="mpesa-modal-sub" style="font-size: 0.85rem; color: var(--muted);">Test payment amount: KES 1</p>
+        </div>
+        <button type="button" id="mpesa-close" class="media-lightbox-close" style="color: var(--text); border-color: var(--border); background: var(--surface);" aria-label="Close payment modal">&times;</button>
+      </div>
+
+      <form id="mpesa-form" style="display: grid; gap: 14px; margin-top: 8px;">
+        <label style="display: grid; gap: 6px; font-size: 0.88rem; font-weight: 600;">
+          <span>M-Pesa Phone Number</span>
+          <input
+            type="tel"
+            id="mpesa-phone"
+            placeholder="0712345678 or 254712345678"
+            required
+            style="width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; color: var(--text);"
+          >
+        </label>
+
+        <div id="mpesa-status-box" style="display: none; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 0.88rem; line-height: 1.4;"></div>
+
+        <button type="submit" id="mpesa-send-btn" class="btn btn-dark" style="width: 100%;">
+          Send STK Push (KES 1)
+        </button>
+      </form>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <div class="container footer-inner">
       <a class="brand" href="index.html">
@@ -228,6 +260,9 @@
     let currentMediaList = [];
     let currentMediaIndex = 0;
     let currentPropertyTitle = "Property";
+    let pendingFinishes = null;
+    let pollTimer = null;
+    let paymentSucceeded = false;
 
     function isVideoUrl(url) {
       return typeof url === "string" && /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url.trim());
@@ -357,12 +392,195 @@
     document.getElementById("media-lightbox")?.addEventListener("click", (e) => {
       if (e.target.id === "media-lightbox") closeLightbox();
     });
+
+    function setMpesaStatus(message, kind = "info") {
+      const box = document.getElementById("mpesa-status-box");
+      if (!message) {
+        box.style.display = "none";
+        box.textContent = "";
+        return;
+      }
+      box.style.display = "block";
+      box.textContent = message;
+      if (kind === "error") {
+        box.style.background = "#fdecea";
+        box.style.color = "#a12622";
+      } else if (kind === "success") {
+        box.style.background = "#e6f4ec";
+        box.style.color = "#1d6b4f";
+      } else {
+        box.style.background = "#fff4db";
+        box.style.color = "#8a5a00";
+      }
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function openMpesaModal(finishes) {
+      pendingFinishes = finishes;
+      paymentSucceeded = false;
+      stopPolling();
+      setMpesaStatus("");
+      document.getElementById("mpesa-send-btn").disabled = false;
+      document.getElementById("mpesa-modal-sub").textContent =
+        `Property: ${currentPropertyTitle} • Test payment: KES 1`;
+      document.getElementById("mpesa-modal").classList.add("is-open");
+      document.getElementById("mpesa-phone")?.focus();
+    }
+
+    function closeMpesaModal(force = false) {
+      if (!force && !paymentSucceeded && pollTimer) {
+        setMpesaStatus("Waiting for M-Pesa confirmation. Complete or cancel the prompt on your phone first.", "info");
+        return;
+      }
+      stopPolling();
+      document.getElementById("mpesa-modal").classList.remove("is-open");
+    }
+
+    function startPaymentPolling(lookupId, token) {
+      stopPolling();
+      let attempts = 0;
+      let badResponses = 0;
+      const maxAttempts = 24; // ~72s at 3s intervals
+
+      pollTimer = setInterval(async () => {
+        attempts += 1;
+        try {
+          const res = await fetch(`/api/payments/status/${encodeURIComponent(lookupId)}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+
+          if (!res.ok) {
+            badResponses += 1;
+            const errData = await res.json().catch(() => ({}));
+            if (badResponses >= 3) {
+              stopPolling();
+              document.getElementById("mpesa-send-btn").disabled = false;
+              setMpesaStatus(
+                errData.error || `Status check returned ${res.status}. Stopped polling—check My Purchases or retry.`,
+                "error"
+              );
+            }
+            return;
+          }
+
+          badResponses = 0;
+          const data = await res.json().catch(() => ({}));
+          const state = data.status || data.payment_status;
+
+          if (state === "completed") {
+            stopPolling();
+            paymentSucceeded = true;
+            setMpesaStatus(
+              `Payment confirmed${data.mpesa_receipt ? ` (Receipt: ${data.mpesa_receipt})` : ""}! Completing reservation…`,
+              "success"
+            );
+            setTimeout(() => {
+              closeMpesaModal(true);
+              window.location.href = "buyer-dashboard.html";
+            }, 1000);
+          } else if (state === "failed") {
+            stopPolling();
+            document.getElementById("mpesa-send-btn").disabled = false;
+            setMpesaStatus(
+              data.result_desc || "M-Pesa payment was cancelled or failed. You can try again.",
+              "error"
+            );
+          } else if (attempts >= maxAttempts) {
+            stopPolling();
+            document.getElementById("mpesa-send-btn").disabled = false;
+            setMpesaStatus(
+              "Timed out waiting for status update. If payment went through, check My Purchases.",
+              "info"
+            );
+          }
+        } catch {
+          badResponses += 1;
+          if (badResponses >= 5) {
+            stopPolling();
+            document.getElementById("mpesa-send-btn").disabled = false;
+            setMpesaStatus("Could not reach payment status endpoint. Please try again.", "error");
+          }
+        }
+      }, 3000);
+    }
+
+    document.getElementById("mpesa-close")?.addEventListener("click", () => closeMpesaModal(false));
+
+    document.getElementById("mpesa-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const phoneInput = document.getElementById("mpesa-phone").value.trim();
+      const sendBtn = document.getElementById("mpesa-send-btn");
+
+      const token = await getAccessToken();
+      if (!token) {
+        window.location.href = `login.html?redirect=${encodeURIComponent(`property-detail.html?id=${propId}`)}`;
+        return;
+      }
+
+      sendBtn.disabled = true;
+      setMpesaStatus("Requesting M-Pesa STK Push for KES 1…", "info");
+
+      try {
+        const res = await fetch("/api/payments/book", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            property_id: propId,
+            phone_number: phoneInput,
+            ...(pendingFinishes || {})
+          })
+        });
+
+        if (res.status === 401) {
+          window.location.href = `login.html?redirect=${encodeURIComponent(`property-detail.html?id=${propId}`)}`;
+          return;
+        }
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          sendBtn.disabled = false;
+          setMpesaStatus(data.error || data.message || "Could not send STK Push.", "error");
+          return;
+        }
+
+        // Keep modal open until callback confirms payment success
+        setMpesaStatus(
+          data.message || "STK Push sent to your phone. Enter your M-Pesa PIN to complete payment…",
+          "info"
+        );
+
+        if (data.transactionId) {
+          startPaymentPolling(data.transactionId, token);
+        } else {
+          sendBtn.disabled = false;
+        }
+      } catch {
+        sendBtn.disabled = false;
+        setMpesaStatus("Network error while contacting M-Pesa service.", "error");
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
-      const isOpen = document.getElementById("media-lightbox")?.classList.contains("is-open");
-      if (!isOpen) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") renderLightboxSlide(currentMediaIndex - 1);
-      if (e.key === "ArrowRight") renderLightboxSlide(currentMediaIndex + 1);
+      const lightboxOpen = document.getElementById("media-lightbox")?.classList.contains("is-open");
+      if (lightboxOpen) {
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") renderLightboxSlide(currentMediaIndex - 1);
+        if (e.key === "ArrowRight") renderLightboxSlide(currentMediaIndex + 1);
+        return;
+      }
+      const mpesaOpen = document.getElementById("mpesa-modal")?.classList.contains("is-open");
+      if (mpesaOpen && e.key === "Escape") {
+        closeMpesaModal(false);
+      }
     });
 
     async function getAccessToken() {
@@ -405,8 +623,7 @@
 
     document.getElementById("reserve-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const payload = {
-        property_id: propId,
+      const finishes = {
         flooring: document.getElementById("finish-floor").value,
         paint: document.getElementById("finish-paint").value,
         kitchen: document.getElementById("finish-kitchen").value
@@ -418,30 +635,7 @@
         return;
       }
 
-      try {
-        const res = await fetch("/api/payments/reserve", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (res.status === 401) {
-          window.location.href = `login.html?redirect=${encodeURIComponent(`property-detail.html?id=${propId}`)}`;
-          return;
-        }
-
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          alert(data.error || data.message || "Could not complete reservation.");
-          return;
-        }
-        alert("Reservation submitted! Proceeding to escrow.");
-      } catch {
-        alert(`Selected finishes saved for ${currentPropertyTitle}: ${payload.flooring}, ${payload.paint}, ${payload.kitchen}.`);
-      }
+      openMpesaModal(finishes);
     });
 
     initDetailPage();

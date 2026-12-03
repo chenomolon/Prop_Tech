@@ -1,5 +1,7 @@
 const supabase = require('../config/supabase');
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 const ALLOWED_PROPERTY_TYPES = [
     'villa',
     'apartment',
@@ -254,13 +256,17 @@ async function saveBuyerSelections(req, res) {
     }
 
     const normalizedOptionIds = Array.isArray(option_ids)
-      ? [...new Set(option_ids.map((id) => String(id).trim()).filter(Boolean))]
-      : [];
+  ? [...new Set(
+      option_ids
+        .map((id) => String(id).trim())
+        .filter((id) => UUID_REGEX.test(id))
+    )]
+  : [];
 
-    const normalizedNotes =
-      typeof custom_notes === "string" && custom_notes.trim().length > 0
-        ? custom_notes.trim().slice(0, 2000)
-        : null;
+const normalizedNotes =
+  typeof custom_notes === "string" && custom_notes.trim().length > 0
+    ? custom_notes.trim().slice(0, 2000)
+    : null;
 
     if (normalizedOptionIds.length === 0 && !normalizedNotes) {
       return res.status(400).json({
@@ -361,9 +367,123 @@ async function saveBuyerSelections(req, res) {
   }
 }
 
+async function getReceivedCustomizations(req, res) {
+  try {
+    const developerId = req.user?.id;
+    if (!developerId) {
+      return res.status(401).json({ error: 'Authentication required.' });
+    }
+
+    // 1. Fetch listings owned by this developer
+    const { data: devProperties, error: propError } = await supabase
+      .from('properties')
+      .select('id, title, location, price, image_url, media_urls')
+      .eq('developer_id', developerId);
+
+    if (propError) {
+      console.error('getReceivedCustomizations properties error:', propError);
+      return res.status(500).json({ error: 'Failed to load developer properties.' });
+    }
+
+    if (!devProperties || devProperties.length === 0) {
+      return res.status(200).json({ customizations: [], requests: [] });
+    }
+
+    const propMap = new Map(devProperties.map((p) => [String(p.id), p]));
+    const propIds = devProperties.map((p) => p.id);
+
+    // 2. Fetch buyer selections for those properties
+    const { data: selections, error: selError } = await supabase
+      .from('buyer_selections')
+      .select('id, property_id, buyer_id, option_id, custom_notes, created_at')
+      .in('property_id', propIds)
+      .order('created_at', { ascending: false });
+
+    if (selError) {
+      console.error('getReceivedCustomizations selections error:', selError);
+      return res.status(500).json({ error: 'Failed to load received customizations.' });
+    }
+
+    const rows = selections || [];
+    const optionIds = [...new Set(rows.map((r) => r.option_id).filter(Boolean))];
+    const buyerIds = [...new Set(rows.map((r) => r.buyer_id).filter(Boolean))];
+
+    // 3. Optionally enrich with option details & buyer profile names/emails
+    let optionsMap = new Map();
+    if (optionIds.length > 0) {
+      const { data: opts } = await supabase
+        .from('customization_options')
+        .select('id, category, name, price_adjustment')
+        .in('id', optionIds);
+      if (Array.isArray(opts)) {
+        optionsMap = new Map(opts.map((o) => [String(o.id), o]));
+      }
+    }
+
+    let profilesMap = new Map();
+    if (buyerIds.length > 0) {
+      const { data: profs } = await supabase
+        .from('profiles')
+        .select('id, full_name, email')
+        .in('id', buyerIds);
+      if (Array.isArray(profs)) {
+        profilesMap = new Map(profs.map((pr) => [String(pr.id), pr]));
+      }
+    }
+
+    // Replace `const formatted = rows.map(...)` with this grouped block:
+    const groupedMap = new Map();
+
+    for (const item of rows) {
+      const prop = propMap.get(String(item.property_id)) || {};
+      const opt = item.option_id ? optionsMap.get(String(item.option_id)) : null;
+      const buyer = item.buyer_id ? profilesMap.get(String(item.buyer_id)) : null;
+      const key = `${item.buyer_id || 'unknown'}::${item.property_id}`;
+
+      if (!groupedMap.has(key)) {
+        groupedMap.set(key, {
+          id: item.id,
+          property_id: item.property_id,
+          property_title: prop.title || 'Property',
+          location: prop.location || '',
+          buyer_id: item.buyer_id,
+          buyer_name: buyer?.full_name || buyer?.email || 'Buyer',
+          buyer_email: buyer?.email || null,
+          choices: [],
+          custom_notes: null,
+          created_at: item.created_at
+        });
+      }
+
+      const entry = groupedMap.get(key);
+      if (opt) {
+        entry.choices.push({
+          category: opt.category || 'Selection',
+          name: opt.name,
+          price_adjustment: Number(opt.price_adjustment) || 0
+        });
+      }
+      if (item.custom_notes && !entry.custom_notes) {
+        entry.custom_notes = item.custom_notes;
+      }
+    }
+
+    const formatted = [...groupedMap.values()];
+
+    return res.status(200).json({
+      customizations: formatted,
+      requests: formatted
+    });
+  } catch (err) {
+    console.error('Unexpected getReceivedCustomizations error:', err);
+    return res.status(500).json({ error: 'Internal server error.' });
+  }
+}
+
 module.exports = {
     getAllProperties,
     getPropertyById,
     createProperty,
-    saveBuyerSelections
+    saveBuyerSelections,
+    getReceivedCustomizations
 };

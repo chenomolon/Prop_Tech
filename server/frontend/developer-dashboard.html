@@ -6,6 +6,65 @@
   <title>Developer Dashboard | HomeStretch</title>
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/dashboard.css">
+  <style>
+    dialog#listing-dialog.dash-dialog {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      width: min(560px, 94vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    dialog#listing-dialog::backdrop {
+      background: rgba(15, 15, 18, 0.55);
+      backdrop-filter: blur(4px);
+    }
+
+    .media-url-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .media-url-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .media-url-row input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      min-width: 0;
+    }
+
+    .media-url-remove {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .media-url-remove:hover {
+      background: #fdecea;
+      color: #a12622;
+      border-color: #f3c6c4;
+    }
+  </style>
 </head>
 <body class="dash-shell" data-page="developer">
   <aside class="dash-side" aria-label="Sidebar">
@@ -72,9 +131,10 @@
     </main>
   </div>
 
-  <dialog id="listing-dialog">
+  <dialog id="listing-dialog" class="dash-dialog">
     <form id="listing-form" method="dialog">
       <h2 id="form-title">Add listing</h2>
+      <p class="dash-muted" style="margin-bottom: 10px;">Add property details, primary media, and extra gallery images or videos.</p>
       <div id="form-error" class="dash-message is-error" style="display:none"></div>
 
       <div class="dash-field">
@@ -85,26 +145,37 @@
         <label for="f-location">Location</label>
         <input id="f-location" type="text" required>
       </div>
-      <div class="dash-field">
-        <label for="f-type">Property type</label>
-        <select id="f-type"></select>
+      <div class="dash-field-row">
+        <div class="dash-field">
+          <label for="f-type">Property type</label>
+          <select id="f-type"></select>
+        </div>
+        <div class="dash-field">
+          <label for="f-completion">Completion (%)</label>
+          <input id="f-completion" type="number" min="0" max="100" step="1" required>
+        </div>
       </div>
       <div class="dash-field">
         <label for="f-price">Price (KES)</label>
         <input id="f-price" type="number" min="1" step="any" required>
       </div>
       <div class="dash-field">
-        <label for="f-completion">Completion (%)</label>
-        <input id="f-completion" type="number" min="0" max="100" step="1" required>
-      </div>
-      <div class="dash-field">
         <label for="f-image-file">Upload image or video (max 30 MB)</label>
         <input id="f-image-file" type="file" accept="image/*,video/*">
       </div>
       <div class="dash-field">
-        <label for="f-image">Or paste image / video URL</label>
+        <label for="f-image">Primary image / video URL</label>
         <input id="f-image" type="url" placeholder="https://...">
       </div>
+
+      <div class="dash-field" id="extra-media-wrap">
+        <label>Additional gallery media URLs (images or videos)</label>
+        <div id="extra-media-list" class="media-url-list"></div>
+        <div>
+          <button type="button" id="add-media-url" class="btn btn-outline btn-sm" style="margin-top: 6px;">+ Add media URL</button>
+        </div>
+      </div>
+
       <div class="dash-field">
         <label for="f-desc">Description</label>
         <textarea id="f-desc" rows="3"></textarea>
@@ -116,7 +187,7 @@
         <button type="button" id="add-option" class="btn btn-outline btn-sm">+ Add option</button>
       </div>
 
-      <div class="dash-actions">
+      <div class="dash-form-actions">
         <button type="button" id="f-cancel" class="btn btn-outline">Cancel</button>
         <button type="submit" id="f-save" class="btn btn-dark">Save</button>
       </div>
@@ -126,5 +197,58 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/supabaseClient.js"></script>
   <script type="module" src="assets/js/dashboard.js"></script>
+  <script>
+    (() => {
+      const extraMediaList = document.getElementById("extra-media-list");
+      const addMediaBtn = document.getElementById("add-media-url");
+
+      function addMediaUrlRow(value = "") {
+        if (!extraMediaList) return;
+        const row = document.createElement("div");
+        row.className = "media-url-row";
+
+        const input = document.createElement("input");
+        input.type = "url";
+        input.placeholder = "https://.../gallery-photo-or-video.mp4";
+        input.value = value;
+        input.dataset.extraMediaInput = "true";
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "media-url-remove";
+        removeBtn.textContent = "Remove";
+        removeBtn.addEventListener("click", () => row.remove());
+
+        row.append(input, removeBtn);
+        extraMediaList.appendChild(row);
+      }
+
+      addMediaBtn?.addEventListener("click", () => addMediaUrlRow(""));
+
+      // Expose helper so dashboard.js or form reset can read/populate extra media URLs
+      window.HomeStretchGalleryMedia = {
+        reset(urls = []) {
+          if (!extraMediaList) return;
+          extraMediaList.replaceChildren();
+          if (Array.isArray(urls) && urls.length > 0) {
+            urls.forEach((u) => addMediaUrlRow(u));
+          }
+        },
+        getUrls() {
+          if (!extraMediaList) return [];
+          const primary = (document.getElementById("f-image")?.value || "").trim();
+          const extras = [...extraMediaList.querySelectorAll('input[data-extra-media-input="true"]')]
+            .map((el) => el.value.trim())
+            .filter(Boolean);
+          return [...new Set([primary, ...extras].filter(Boolean))];
+        }
+      };
+
+      // Reset extra URL rows when opening a fresh "Add listing" modal
+      document.getElementById("add-listing")?.addEventListener("click", () => {
+        window.HomeStretchGalleryMedia.reset([]);
+      });
+    })();
+  </script>
 </body>
 </html>

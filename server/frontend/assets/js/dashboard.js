@@ -313,16 +313,47 @@ function renderRequests() {
   $('req-count').classList.toggle('is-hidden', !requests.length);
   if (!requests.length) return setState(box, 'empty', 'No buyers have chosen finishes for your properties yet.');
 
-  box.replaceChildren(el('div', { className: 'dash-requests' }, requests.map((r) => el('article', { className: 'dash-request' }, [
-    el('div', { className: 'dash-request-top' }, [
-      el('span', { className: 'dash-avatar', text: initials(r.buyer_name) }),
-      el('div', {}, [el('strong', { text: r.buyer_name || 'Buyer' }), el('span', { className: 'dash-eyebrow', text: `${r.property_title} • ${r.location || ''}` })]),
-    ]),
-    el('dl', {}, r.choices.map((c) => el('div', {}, [
-      el('dt', { text: `${c.category}:` }),
+  box.replaceChildren(el('div', { className: 'dash-requests' }, requests.map((r) => {
+    const rawChoices = Array.isArray(r.choices)
+      ? r.choices
+      : (r.option_name || r.name
+          ? [{
+              category: r.category || 'Selection',
+              name: r.option_name || r.name,
+              price_adjustment: r.price_adjustment
+            }]
+          : []);
+
+    const detailRows = rawChoices.map((c) => el('div', {}, [
+      el('dt', { text: `${c.category || 'Option'}:` }),
       el('dd', { text: `${c.name}${Number(c.price_adjustment) ? ` (+${formatKES(c.price_adjustment)})` : ''}` }),
-    ]))),
-  ]))));
+    ]));
+
+    if (r.custom_notes) {
+      detailRows.push(el('div', {}, [
+        el('dt', { text: 'Custom notes:' }),
+        el('dd', { text: r.custom_notes }),
+      ]));
+    }
+
+    if (!detailRows.length) {
+      detailRows.push(el('div', {}, [
+        el('dt', { text: 'Details:' }),
+        el('dd', { text: 'Customization submitted' }),
+      ]));
+    }
+
+    return el('article', { className: 'dash-request' }, [
+      el('div', { className: 'dash-request-top' }, [
+        el('span', { className: 'dash-avatar', text: initials(r.buyer_name) }),
+        el('div', {}, [
+          el('strong', { text: r.buyer_name || 'Buyer' }),
+          el('span', { className: 'dash-eyebrow', text: `${r.property_title || 'Property'} • ${r.location || r.property_location || ''}` }),
+        ]),
+      ]),
+      el('dl', {}, detailRows),
+    ]);
+  })));
 }
 
 function renderAll() {
@@ -392,6 +423,11 @@ function openListingForm(listing = null) {
   $('f-image').value = listing?.image_url || '';
   if ($('f-image-file')) $('f-image-file').value = '';
   $('f-desc').value = listing?.description || '';
+
+  const existingMedia = Array.isArray(listing?.media_urls) ? listing.media_urls : [];
+  const extraOnly = existingMedia.filter((u) => u && u !== (listing?.image_url || ''));
+  window.HomeStretchGalleryMedia?.reset(extraOnly);
+
   $('options-wrap').classList.toggle('is-hidden', Boolean(listing));
   $('options-list').replaceChildren();
   if (!listing) addOptionRow();
@@ -420,13 +456,22 @@ async function readForm() {
     return { error: 'Completion must be a whole number from 0 to 100.' };
   }
 
+  const galleryUrls = window.HomeStretchGalleryMedia?.getUrls() || [];
+  const allUrls = [...new Set([mediaUrl, ...galleryUrls].filter(Boolean))];
+
+  for (const url of allUrls) {
+    if (!isMediaUrl(url)) {
+      return { error: `Invalid media URL "${url}". URLs must start with http://, https://, or /` };
+    }
+  }
+
   if (file) {
-    mediaUrl = await uploadPropertyMedia(file, currentUser?.id);
-    payload.image_url = mediaUrl;
-    payload.media_urls = [mediaUrl];
-  } else if (mediaUrl) {
-    if (!isMediaUrl(mediaUrl)) return { error: 'Media URL must start with http://, https://, or /' };
-    payload.media_urls = [mediaUrl];
+    const uploadedUrl = await uploadPropertyMedia(file, currentUser?.id);
+    payload.image_url = uploadedUrl;
+    payload.media_urls = [...new Set([uploadedUrl, ...allUrls])];
+  } else if (allUrls.length > 0) {
+    payload.image_url = mediaUrl || allUrls[0];
+    payload.media_urls = allUrls;
   }
 
   if (editingId === null) {
